@@ -56,8 +56,10 @@ export function PresetPicker({ currentGeneral, onSelect }: PresetPickerProps) {
             </div>
 
             <div>
-              <p className="text-xs font-medium leading-tight">{preset.name}</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs font-medium leading-tight text-foreground">
+                {preset.name}
+              </p>
+              <p className="text-[11px] text-foreground/75">
                 {preset.description}
               </p>
             </div>
