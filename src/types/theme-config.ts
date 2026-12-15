@@ -1,4 +1,12 @@
-export type SectionId = "hero" | "featuredProducts";
+export type SectionId =
+  | "hero"
+  | "uspBar"
+  | "collections"
+  | "featuredProducts"
+  | "promoStats"
+  | "testimonials"
+  | "newsletter";
+
 export type DeviceMode = "desktop" | "mobile";
 export type FontKey =
   | "inter"
@@ -49,8 +57,8 @@ export interface HeaderSettings {
   announcementText: string;
 }
 
-export interface HeroSettings {
-  enabled: boolean;
+export interface HeroSlide {
+  id: string;
   heading: string;
   subheading: string;
   backgroundImageUrl: string;
@@ -58,11 +66,84 @@ export interface HeroSettings {
   buttonUrl: string;
 }
 
+export interface HeroSettings {
+  enabled: boolean;
+  mode: "single" | "carousel";
+  autoplay: boolean;
+  heading: string;
+  subheading: string;
+  backgroundImageUrl: string;
+  buttonText: string;
+  buttonUrl: string;
+  extraSlides: HeroSlide[];
+}
+
 export interface FeaturedProductsSettings {
   enabled: boolean;
   heading: string;
   displayCount: number;
   selectedProductIds: string[];
+}
+
+export interface UspItem {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface UspBarSettings {
+  enabled: boolean;
+  items: UspItem[];
+}
+
+export interface CollectionItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  imageUrl: string;
+  href: string;
+}
+
+export interface CollectionsSettings {
+  enabled: boolean;
+  heading: string;
+  items: CollectionItem[];
+}
+
+export interface TestimonialItem {
+  id: string;
+  author: string;
+  role: string;
+  quote: string;
+  rating: number;
+}
+
+export interface TestimonialsSettings {
+  enabled: boolean;
+  heading: string;
+  items: TestimonialItem[];
+}
+
+export interface StatItem {
+  id: string;
+  value: number;
+  suffix: string;
+  label: string;
+}
+
+export interface PromoStatsSettings {
+  enabled: boolean;
+  badge: string;
+  heading: string;
+  subheading: string;
+  stats: StatItem[];
+}
+
+export interface NewsletterSettings {
+  enabled: boolean;
+  heading: string;
+  subheading: string;
+  buttonText: string;
 }
 
 export interface FooterSettings {
@@ -76,11 +157,21 @@ export interface ThemeConfig {
   general: GeneralSettings;
   header: HeaderSettings;
   hero: HeroSettings;
+  uspBar: UspBarSettings;
+  collections: CollectionsSettings;
   featuredProducts: FeaturedProductsSettings;
+  promoStats: PromoStatsSettings;
+  testimonials: TestimonialsSettings;
+  newsletter: NewsletterSettings;
   footer: FooterSettings;
   sectionOrder: SectionId[];
 }
 
 export type SectionKey = Exclude<keyof ThemeConfig, "version" | "sectionOrder">;
-export type CustomizerTabId = SectionKey | "layout";
-
+export type CustomizerTabId =
+  | "general"
+  | "header"
+  | "hero"
+  | "featuredProducts"
+  | "footer"
+  | "layout";

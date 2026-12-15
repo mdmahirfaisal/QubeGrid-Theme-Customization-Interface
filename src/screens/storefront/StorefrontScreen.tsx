@@ -5,10 +5,15 @@ import { toast } from "sonner";
 import { useThemeConfig } from "@/store/theme-config/hooks";
 import type { Product } from "@/types/product";
 import { AnnouncementBar } from "./sections/AnnouncementBar";
+import { CollectionsSection } from "./sections/CollectionsSection";
 import { FeaturedProducts } from "./sections/FeaturedProducts";
 import { HeroSection } from "./sections/HeroSection";
+import { NewsletterSection } from "./sections/NewsletterSection";
+import { PromoStatsSection } from "./sections/PromoStatsSection";
 import { StoreFooter } from "./sections/StoreFooter";
 import { StoreHeader } from "./sections/StoreHeader";
+import { TestimonialsSection } from "./sections/TestimonialsSection";
+import { UspBarSection } from "./sections/UspBarSection";
 import { buildStorefrontStyle } from "./theme-tokens";
 
 export function StorefrontScreen() {
@@ -41,26 +46,58 @@ export function StorefrontScreen() {
 
       <main className="flex-1">
         {config.sectionOrder.map((sectionId) => {
-          if (sectionId === "hero") {
-            return (
-              <HeroSection
-                key="hero"
-                hero={config.hero}
-                buttonStyle={config.general.buttonStyle}
-              />
-            );
+          switch (sectionId) {
+            case "hero":
+              return (
+                <HeroSection
+                  key="hero"
+                  hero={config.hero}
+                  buttonStyle={config.general.buttonStyle}
+                />
+              );
+            case "uspBar":
+              return <UspBarSection key="uspBar" settings={config.uspBar} />;
+            case "collections":
+              return (
+                <CollectionsSection
+                  key="collections"
+                  settings={config.collections}
+                />
+              );
+            case "featuredProducts":
+              return (
+                <FeaturedProducts
+                  key="featuredProducts"
+                  settings={config.featuredProducts}
+                  buttonStyle={config.general.buttonStyle}
+                  onAddToCart={handleAddToCart}
+                />
+              );
+            case "promoStats":
+              return (
+                <PromoStatsSection
+                  key="promoStats"
+                  settings={config.promoStats}
+                />
+              );
+            case "testimonials":
+              return (
+                <TestimonialsSection
+                  key="testimonials"
+                  settings={config.testimonials}
+                />
+              );
+            case "newsletter":
+              return (
+                <NewsletterSection
+                  key="newsletter"
+                  settings={config.newsletter}
+                  buttonStyle={config.general.buttonStyle}
+                />
+              );
+            default:
+              return null;
           }
-          if (sectionId === "featuredProducts") {
-            return (
-              <FeaturedProducts
-                key="featuredProducts"
-                settings={config.featuredProducts}
-                buttonStyle={config.general.buttonStyle}
-                onAddToCart={handleAddToCart}
-              />
-            );
-          }
-          return null;
         })}
       </main>
 

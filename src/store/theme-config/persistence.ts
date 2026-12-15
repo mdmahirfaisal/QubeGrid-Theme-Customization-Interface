@@ -2,8 +2,8 @@ import { themeConfigSchema } from "@/lib/validation";
 import type { ThemeConfig } from "@/types/theme-config";
 import { DEFAULT_THEME_CONFIG } from "./defaults";
 
-export const STORAGE_KEY_SAVED = "qubegrid:theme-config:v1:saved";
-export const STORAGE_KEY_DRAFT = "qubegrid:theme-config:v1:draft";
+export const STORAGE_KEY_SAVED = "qubegrid:theme-config:v2:saved";
+export const STORAGE_KEY_DRAFT = "qubegrid:theme-config:v2:draft";
 
 export interface StorageWriteResult {
   ok: boolean;
