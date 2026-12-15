@@ -9,6 +9,23 @@ export const HERO_VISIBILITY_FIELDS: FieldSchema<"hero">[] = [
     label: "Enable hero section",
     helperText: "When disabled, the hero banner disappears from preview.",
   },
+  {
+    type: "select",
+    name: "mode",
+    section: "hero",
+    label: "Hero display mode",
+    options: [
+      { label: "Carousel (Multi-slide)", value: "carousel" },
+      { label: "Single banner", value: "single" },
+    ],
+  },
+  {
+    type: "switch",
+    name: "autoplay",
+    section: "hero",
+    label: "Autoplay slides",
+    helperText: "Cycles automatically between slides when Carousel is active.",
+  },
 ];
 
 export const HERO_CONTENT_FIELDS: FieldSchema<"hero">[] = [
@@ -36,7 +53,7 @@ export const HERO_CONTENT_FIELDS: FieldSchema<"hero">[] = [
     name: "backgroundImageUrl",
     section: "hero",
     label: "Background image URL",
-    placeholder: "https://images.example.com/hero.jpg",
+    placeholder: "/hero/hero-living.jpg",
     coalesce: true,
     validate: validateUrlHint,
   },
@@ -59,4 +76,3 @@ export const HERO_CONTENT_FIELDS: FieldSchema<"hero">[] = [
     validate: validateUrlHint,
   },
 ];
-

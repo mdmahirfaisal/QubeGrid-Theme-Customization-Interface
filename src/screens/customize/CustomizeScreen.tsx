@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { StorefrontScreen } from "@/screens/storefront/StorefrontScreen";
@@ -66,66 +67,68 @@ export function CustomizeScreen() {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
-      <TopBar
-        device={device}
-        onDeviceChange={setDevice}
-        mobileView={mobileView}
-        onMobileViewChange={setMobileView}
-        historySlot={<UndoRedoControls />}
-        actionsSlot={
-          <SaveDiscardBar
-            isDirty={isDirty}
-            onSave={saveConfig}
-            onDiscardClick={() => setDiscardOpen(true)}
-          />
-        }
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="flex h-screen flex-col overflow-hidden bg-background">
+        <TopBar
+          device={device}
+          onDeviceChange={setDevice}
+          mobileView={mobileView}
+          onMobileViewChange={setMobileView}
+          historySlot={<UndoRedoControls />}
+          actionsSlot={
+            <SaveDiscardBar
+              isDirty={isDirty}
+              onSave={saveConfig}
+              onDiscardClick={() => setDiscardOpen(true)}
+            />
+          }
+        />
 
-      <div className="flex min-h-0 flex-1">
-        <div
-          className={cn(
-            "min-h-0 w-full lg:flex lg:w-auto",
-            mobileView === "edit" ? "flex" : "hidden"
-          )}
-        >
-          <CustomizerPanel
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            showLayoutTab
-            onResetClick={() => setResetOpen(true)}
-            renderTabContent={renderTab}
-          />
+        <div className="flex min-h-0 flex-1">
+          <div
+            className={cn(
+              "min-h-0 w-full lg:flex lg:w-auto",
+              mobileView === "edit" ? "flex" : "hidden"
+            )}
+          >
+            <CustomizerPanel
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              showLayoutTab
+              onResetClick={() => setResetOpen(true)}
+              renderTabContent={renderTab}
+            />
+          </div>
+
+          <div
+            className={cn(
+              "min-h-0 flex-1 lg:flex",
+              mobileView === "preview" ? "flex" : "hidden"
+            )}
+          >
+            <PreviewPane device={device}>
+              <StorefrontScreen />
+            </PreviewPane>
+          </div>
         </div>
 
-        <div
-          className={cn(
-            "min-h-0 flex-1 lg:flex",
-            mobileView === "preview" ? "flex" : "hidden"
-          )}
-        >
-          <PreviewPane device={device}>
-            <StorefrontScreen />
-          </PreviewPane>
-        </div>
+        <DiscardChangesDialog
+          open={discardOpen}
+          onOpenChange={setDiscardOpen}
+          onConfirm={() => {
+            discardChanges();
+            setDiscardOpen(false);
+          }}
+        />
+        <ResetDefaultsDialog
+          open={resetOpen}
+          onOpenChange={setResetOpen}
+          onConfirm={() => {
+            resetDefaults();
+            setResetOpen(false);
+          }}
+        />
       </div>
-
-      <DiscardChangesDialog
-        open={discardOpen}
-        onOpenChange={setDiscardOpen}
-        onConfirm={() => {
-          discardChanges();
-          setDiscardOpen(false);
-        }}
-      />
-      <ResetDefaultsDialog
-        open={resetOpen}
-        onOpenChange={setResetOpen}
-        onConfirm={() => {
-          resetDefaults();
-          setResetOpen(false);
-        }}
-      />
-    </div>
+    </MotionConfig>
   );
 }

@@ -39,7 +39,7 @@ export function DeviceFrame({ device, children }: DeviceFrameProps) {
 
       <div
         className={cn(
-          "relative w-full overflow-x-hidden bg-white",
+          "relative w-full overflow-x-hidden bg-transparent",
           isMobile && "max-h-[calc(100vh-11rem)] overflow-y-auto"
         )}
       >

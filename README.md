@@ -1,39 +1,97 @@
 # QubeGrid — Theme Customization Interface
 
-An interactive e-commerce storefront theme customization dashboard built with Next.js App Router, React, TypeScript, Tailwind CSS v4, and shadcn/ui. Edit brand colors, typography, header navigation, hero content, curated featured products, footer details, and section layout with an instant live preview in Desktop and Mobile modes.
+![QubeGrid Theme Customizer Preview](https://qubegrid-theme-customization.vercel.app/qubegrid-preview.jpg)
+
+**Live Demo:** [https://qubegrid-theme-customization.vercel.app/customize](https://qubegrid-theme-customization.vercel.app/customize)
+
+An interactive e-commerce storefront theme customization dashboard built with **Next.js App Router**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **shadcn/ui**. Edit brand identity, colors, independent storefront light/dark mode, typography scale, header navigation, Hero carousel, curated featured products, trust/collections/testimonials/metrics sections, footer links, and drag-and-drop section order with instant Desktop and Mobile live previews.
+
+---
 
 ## Features
 
-### Core Requirements
-
-- **Two-Pane Customization Dashboard**: Fixed-height split workspace (`>= 1024px`) with a tabbed customization panel on the left and a live storefront preview on the right, plus an `Edit / Preview` switcher on smaller viewports.
-- **5 Customization Sections**:
-  - **General**: Store name, primary & secondary colors (with WCAG luminance contrast helper), and 6 Google Font presets.
+### Core Assessment Requirements
+- **Two-Pane Customization Dashboard**: Fixed-height split workspace on desktop (`>= 1024px`) with a `Edit / Preview` switcher on tablet and mobile viewports.
+- **Five Primary Customization Tabs**:
+  - **General**: Store name, primary & secondary colors (with WCAG contrast auto-foreground), 6 Google Font presets, independent Storefront Light/Dark color mode, typography scale (`S`/`M`/`L`), corner radius, button style, and 1-click **Theme Presets**.
   - **Header**: Logo URL (with wordmark fallback), add/edit/remove/reorder up to 6 navigation links, and announcement bar toggle & copy.
-  - **Hero Section**: Enable/disable toggle, heading, subheading, background image URL, CTA button text & URL.
-  - **Featured Products**: Enable/disable toggle, section heading, display count slider bounded to selected items, and searchable picker across 12 mock products.
-  - **Footer**: Store description, 6 social media platforms with individual enable switches & URLs, and copyright text.
+  - **Hero Section**: Single banner or Embla multi-slide **Hero Carousel** with autoplay, heading, subheading, background image URL, CTA button text & URL, and enable/disable toggle.
+  - **Featured Products**: Enable/disable toggle, section heading, display count slider bounded to selected items, searchable picker across 12 studio-photographed mock products, and live interactive cart counter (`@number-flow/react`).
+  - **Footer**: Store description, 6 social channels with per-platform toggles & URLs, and copyright text.
 - **Instant Live Preview**:
-  - Desktop (`100%`) and Mobile (`390px`) modes powered by Tailwind v4 `@container` queries.
-  - Scoped CSS variables (`--sf-primary`, `--sf-secondary`, `--sf-primary-fg`, `--sf-secondary-fg`) isolated to the storefront preview root.
-  - Safe inert `PreviewLink` rendering (`preventDefault()` + `safeHref()` sanitization).
-- **Dashboard Dark Mode**: Powered by `next-themes` for the dashboard chrome without altering the storefront preview's configured theme.
+  - **Desktop (`100%`)** and **Mobile (`390px`)** frames powered by Tailwind v4 `@container` queries (`@md:`, `@lg:`, `@3xl:`).
+  - Scoped CSS variables (`--sf-primary`, `--sf-secondary`, `--sf-bg`, `--sf-fg`, `--sf-surface`, `--sf-scale`, `--sf-radius`) isolated from dashboard `next-themes` dark mode.
+  - Safe inert `PreviewLink` rendering (`preventDefault()` + `safeHref()` URL sanitization).
 
-### Bonus Challenges Implemented
-
+### Bonus & Flagship Storefront Enhancements
 - **Undo / Redo History**: 50-step pure history stack with 600 ms edit coalescing and input-safe `Ctrl/Cmd+Z` & `Ctrl/Cmd+Shift+Z` shortcuts.
-- **Drag-and-Drop Section Reordering**: `Layout` tab powered by `@dnd-kit/sortable` to reorder Hero and Featured Products live.
-- **Local Image Upload Preview**: Client-side file picker using HTML5 `<canvas>` downscaling (max 1600 px JPEG at 0.8 quality) with `localStorage` quota error handling.
-- **Schema-Driven Dynamic Form Renderer**: `DynamicForm` component rendering reusable field primitives with inline Zod hints.
-- **Smooth Preview Transitions**: Animated device frame width and tab transitions using `motion/react`.
-- **Discard & Reset Confirmation Dialogs + Unload Guard**: shadcn `AlertDialog` confirmations, `Unsaved changes` badge, and `beforeunload` browser guard.
+- **Drag-and-Drop Layout Tab**: Reorder 7 storefront body sections (`Hero Showcase`, `Trust / USP Bar`, `Collections Grid`, `Featured Products`, `Studio Metrics`, `Testimonials`, `Newsletter Signup`) using `@dnd-kit/sortable`.
+- **Local Image Upload Preview**: Client-side file picker using HTML5 `<canvas>` downscaling (max 1600 px JPEG at `0.8` quality) with `localStorage` quota protection.
+- **Schema-Driven Dynamic Form Renderer**: `DynamicForm` mapping typed `FieldSchema` definitions through `FieldShell` with inline Zod hints.
+- **Smooth Motion & NumberFlow**: Animated device frame transitions, `MotionConfig reducedMotion="user"`, and `@number-flow/react` numeric counters.
+- **Confirmation Dialogs & Unload Guard**: `AlertDialog` confirmations before Discard or Reset to defaults, `Unsaved changes` badge, and `beforeunload` warning.
+- **Automated Test Suite & CI**: Vitest unit tests, Playwright Page Object Model E2E specs across every tab and workflow, `@axe-core/playwright` WCAG audit, and GitHub Actions CI.
+
+---
+
+## Architecture & Component Flow
+
+```mermaid
+flowchart TB
+  App["src/app (Thin Server Routes: /, /customize)"] --> Providers["RootLayout (next-themes + ThemeConfigProvider + Toaster)"]
+  Providers --> Customize["CustomizeScreen (MotionConfig reducedMotion=user)"]
+
+  subgraph Dashboard["screens/customize"]
+    TopBar["TopBar (DeviceToggle, Undo/Redo, Save/Discard, ThemeToggle)"]
+    Panel["CustomizerPanel (DynamicForm + 6 Tabs + Layout DnD)"]
+    Frame["PreviewPane + DeviceFrame (100% Desktop / 390px Mobile)"]
+  end
+
+  subgraph Store["store/theme-config"]
+    Reducer["Pure useReducer (past / present / future / saved + 600ms coalesce)"]
+    Storage["localStorage (:draft + :saved) + zod validation"]
+  end
+
+  subgraph Storefront["screens/storefront (@container + --sf-* tokens)"]
+    Header["AnnouncementBar + StoreHeader + MobileNav"]
+    Body["Hero Carousel -> USP -> Collections -> Products -> Stats -> Testimonials -> Newsletter"]
+    Footer["StoreFooter + SocialIcons"]
+  end
+
+  Customize --> TopBar
+  Customize --> Panel
+  Customize --> Frame
+  Frame --> Storefront
+  Panel -->|"dispatch"| Reducer
+  Reducer -->|"present slice"| Storefront
+  Reducer <-->|"useEffect hydrate & 500ms draft"| Storage
+```
+
+### State & History Lifecycle
+
+```mermaid
+flowchart LR
+  Mount["Client Mount (useEffect)"] -->|"HYDRATE {draft, saved}"| Present["present = draft ?? saved"]
+  Edit["Field / Preset / DnD Edit"] -->|"<= 600ms same coalesceKey"| Replace["Update present in-place (structural sharing)"]
+  Edit -->|"> 600ms or discrete action"| Push["Push snapshot to past[] (max 50)"]
+  Replace --> Debounce["500ms debounced :draft write"]
+  Push --> Debounce
+  Save["Save (Ctrl/Cmd+S)"] -->|"Write :saved + :draft"| Clean["saved = present (isDirty = false)"]
+  Discard["Discard (AlertDialog)"] -->|"Clear :draft"| Revert["present = saved"]
+```
+
+---
 
 ## Tech Stack
 
 - **Framework**: `next@16.5.1` (App Router, `src/` directory)
 - **UI & Language**: `react@19.3.1`, TypeScript (`strict: true`)
 - **Styling**: `tailwindcss@4.3.3`, `shadcn/ui` (`radix-nova`), `next-themes`
-- **Validation, Animation, DnD & Icons**: `zod`, `motion`, `@dnd-kit/core`, `@dnd-kit/sortable`, `lucide-react`, `react-icons`, `sonner`
+- **State & Validation**: React `useReducer` + dual Contexts, `zod`
+- **Animation, Carousel, DnD & Icons**: `motion`, `@number-flow/react`, `embla-carousel-react`, `@dnd-kit/core`, `@dnd-kit/sortable`, `lucide-react`, `react-icons`, `sonner`
+- **Testing & Quality**: `vitest`, `@playwright/test`, `@axe-core/playwright`, `eslint`
+
+---
 
 ## Getting Started
 
@@ -42,44 +100,53 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` (automatically redirects to `/customize`).
+Open [http://localhost:3000](http://localhost:3000) (automatically redirects to `/customize`).
 
-### Verification Commands
+### Verification & Test Commands
 
 ```bash
-npm run lint
-npx tsc --noEmit
-npm run build
+npm run lint         # ESLint check
+npx tsc --noEmit     # Strict TypeScript check
+npm run test:unit    # Vitest unit tests (reducer, history, deepEqual, safeHref, contrast, zod)
+npm run build        # Production Next.js build
+npm run test:e2e     # Playwright E2E + Axe WCAG accessibility suite
 ```
+
+---
 
 ## Folder Structure
 
 ```text
-src/
-├─ app/                       # Thin Next.js App Router entrypoints (layout, redirect, /customize)
-├─ screens/
-│  ├─ customize/              # Dashboard shell, top bar, panel tabs, schemas, preview frame, hooks
-│  └─ storefront/             # Live storefront preview, memoized sections, PreviewLink, cards
-├─ components/
-│  ├─ ui/                     # shadcn/ui primitives
-│  ├─ form/                   # DynamicForm, FieldShell, and reusable/custom field inputs
-│  └─ common/                 # ThemeProvider, ThemeToggle, SectionCard, EmptyState
-├─ store/theme-config/        # useReducer store, dual contexts, history, coalescing, persistence
-├─ data/                      # Mock products (12), font presets (6), social platforms (6)
-├─ lib/                       # deepEqual, safeHref, color contrast, image downscaler, Zod schemas
-└─ types/                     # ThemeConfig, Product, and FieldSchema TypeScript interfaces
+qubegrid-theme-customizer/
+├─ .github/workflows/ci.yml   # Lint, typecheck, unit tests, build, and Playwright CI
+├─ e2e/                       # Page Object Model + per-feature Playwright & Axe specs
+├─ openspec/                  # OpenSpec living specs & archived feature proposals/tasks
+├─ public/
+│  ├─ hero/                   # Studio hero photography
+│  ├─ products/               # 12 cohesive studio product assets
+│  └─ qubegrid-preview.jpg    # Dashboard preview screenshot
+└─ src/
+   ├─ __tests__/              # Vitest unit tests for reducer & utilities
+   ├─ app/                    # Thin Next.js App Router entrypoints (/, /customize, layout)
+   ├─ components/
+   │  ├─ ui/                  # shadcn/ui primitives
+   │  ├─ form/                # DynamicForm, FieldShell, PresetPicker, reusable/complex fields
+   │  └─ common/              # ThemeProvider, ThemeToggle, SectionCard, EmptyState
+   ├─ screens/
+   │  ├─ customize/           # Dashboard top bar, tabbed panel, schemas, preview frame, hooks
+   │  └─ storefront/          # Scoped @container storefront sections, PreviewLink, theme-tokens
+   ├─ store/theme-config/     # Pure reducer, dual Contexts, actions, selectors, persistence
+   ├─ data/                   # Mock products (12), fonts (6), social platforms (6), presets (4)
+   ├─ lib/                    # deepEqual, safeHref, readableTextOn, downscaleImageFile, Zod
+   └─ types/                  # ThemeConfig, Product, and FieldSchema TypeScript interfaces
 ```
 
-## Architecture & State Management
+---
 
-The codebase is organized by screen: `src/screens/customize/` owns the editor dashboard while `src/screens/storefront/` owns the rendered e-commerce store. Next.js `app/` route files remain thin server wrappers.
+## Engineering Decisions & Trade-Offs
 
-All customization state lives in a single typed `ThemeConfig` object managed by a pure `useReducer` (`src/store/theme-config/reducer.ts`) and exposed via split React contexts (`ThemeConfigStateContext` and `ThemeConfigDispatchContext`) so dispatch-only controls avoid unnecessary re-renders. The reducer wraps `present` inside a `past / present / future / saved` history structure with 600 ms coalescing for rapid typing/color picking and structural sharing across untouched slices.
-
-Draft and saved snapshots persist separately under `qubegrid:theme-config:v1:draft` and `qubegrid:theme-config:v1:saved` in `localStorage`, hydrated strictly in a `useEffect` and validated against `z.ZodType<ThemeConfig>`. Dirty state is computed with recursive `deepEqual` rather than `JSON.stringify`.
-
-The storefront preview renders in the same DOM using CSS variables scoped to `StorefrontScreen` and Tailwind v4 container queries (`@container`, `@md:`, `@lg:`, `@3xl:`), ensuring authentic layout reflow in Mobile (`390px`) mode while remaining decoupled from dashboard dark mode.
-
-## OpenSpec Project Context
-
-Feature specifications, design decisions, and task histories live under `openspec/specs/` and `openspec/changes/archive/` to preserve full architectural context for future updates.
+- **Pure `useReducer` + Dual Contexts over External State Libraries**: Satisfies the *"React Hooks for state management"* requirement directly while splitting `State` and `Dispatch` contexts so dispatch-only controls avoid re-rendering on keystrokes.
+- **Container Queries (`@container`) over Viewport Breakpoints**: Ensures Mobile (`390px`) preview mode triggers genuine layout reflow (`MobileNav`, 1-column grid) independent of the outer browser window.
+- **Independent Storefront `colorMode` Tokens**: Keeps dashboard `next-themes` (`dark:` class) isolated from the storefront preview so storefront Dark Mode works deterministically and participates in Undo/Redo and Save/Discard.
+- **`--sf-scale` Calculated Typography over Root `font-size`**: Tailwind `rem` classes ignore wrapper `font-size`, so storefront headings and copy scale reliably via `calc(<size> * var(--sf-scale))`.
+- **Recursive `deepEqual` over `JSON.stringify`**: Avoids false `"Unsaved changes"` states when Zod-validated objects differ in key order.

@@ -2,7 +2,12 @@
 
 import { useCallback, useContext } from "react";
 import { toast } from "sonner";
-import type { SectionId, SectionKey, ThemeConfig } from "@/types/theme-config";
+import type {
+  GeneralSettings,
+  SectionId,
+  SectionKey,
+  ThemeConfig,
+} from "@/types/theme-config";
 import {
   clearDraftConfig,
   writeSavedConfig,
@@ -74,6 +79,16 @@ export function useThemeActions() {
     [dispatch]
   );
 
+  const applyPreset = useCallback(
+    (general: Partial<GeneralSettings>, label?: string) => {
+      dispatch({ type: "APPLY_PRESET", general });
+      if (label) {
+        toast.success(`Applied "${label}" theme preset.`);
+      }
+    },
+    [dispatch]
+  );
+
   const reorderSections = useCallback(
     (order: SectionId[]) => {
       dispatch({ type: "REORDER_SECTIONS", order });
@@ -105,6 +120,7 @@ export function useThemeActions() {
 
   return {
     updateSection,
+    applyPreset,
     reorderSections,
     saveConfig,
     discardChanges,

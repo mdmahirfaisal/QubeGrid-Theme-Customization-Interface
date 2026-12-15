@@ -17,7 +17,17 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Lock, ShoppingBag, Sparkles } from "lucide-react";
+import {
+  BarChart3,
+  GripVertical,
+  LayoutGrid,
+  Lock,
+  Mail,
+  MessageSquareQuote,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+} from "lucide-react";
 import { SectionCard } from "@/components/common/SectionCard";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -27,20 +37,46 @@ import {
   useThemeConfig,
 } from "@/store/theme-config/hooks";
 import type { SectionId } from "@/types/theme-config";
+import { SectionExtrasEditor } from "./SectionExtrasEditor";
 
 const SECTION_META: Record<
   SectionId,
   { title: string; subtitle: string; icon: typeof Sparkles }
 > = {
   hero: {
-    title: "Hero Section",
-    subtitle: "Full-width banner, copy, and primary CTA",
+    title: "Hero Showcase",
+    subtitle: "Banner or multi-slide carousel",
     icon: Sparkles,
+  },
+  uspBar: {
+    title: "Trust / USP Bar",
+    subtitle: "Shipping & craft guarantees",
+    icon: ShieldCheck,
+  },
+  collections: {
+    title: "Collections Grid",
+    subtitle: "4 curated category cards",
+    icon: LayoutGrid,
   },
   featuredProducts: {
     title: "Featured Products",
     subtitle: "Curated responsive product grid",
     icon: ShoppingBag,
+  },
+  promoStats: {
+    title: "Studio Metrics",
+    subtitle: "Animated counters & story",
+    icon: BarChart3,
+  },
+  testimonials: {
+    title: "Testimonials",
+    subtitle: "Verified customer reviews",
+    icon: MessageSquareQuote,
+  },
+  newsletter: {
+    title: "Newsletter Signup",
+    subtitle: "Seasonal journal subscription",
+    icon: Mail,
   },
 };
 
@@ -66,12 +102,13 @@ function SortableSectionRow({
   return (
     <div
       ref={setNodeRef}
+      data-testid={`layout-row-${id}`}
       style={{
         transform: CSS.Transform.toString(transform),
         transition,
       }}
       className={cn(
-        "flex items-center gap-3 rounded-lg border border-border bg-background p-3 transition-shadow",
+        "flex items-center gap-2.5 rounded-lg border border-border bg-background p-2.5 transition-shadow",
         isDragging && "z-10 border-indigo-500/60 shadow-md"
       )}
     >
@@ -85,13 +122,13 @@ function SortableSectionRow({
         <GripVertical className="h-4 w-4" />
       </button>
 
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
-        <Icon className="h-4 w-4" />
+      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
+        <Icon className="h-3.5 w-3.5" />
       </div>
 
       <div className="min-w-0 flex-1">
         <p className="text-xs font-medium">{meta.title}</p>
-        <p className="truncate text-[11px] text-muted-foreground">
+        <p className="truncate text-[10px] text-muted-foreground">
           {meta.subtitle}
         </p>
       </div>
@@ -105,7 +142,7 @@ function SortableSectionRow({
 
 function FixedAnchorRow({ label }: { label: string }) {
   return (
-    <div className="flex items-center justify-between rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
+    <div className="flex items-center justify-between rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
       <span>{label}</span>
       <span className="inline-flex items-center gap-1 text-[11px]">
         <Lock className="h-3 w-3" />
@@ -125,6 +162,8 @@ export function LayoutTab() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
+  const isEnabled = (id: SectionId) => config[id].enabled;
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -137,44 +176,43 @@ export function LayoutTab() {
   };
 
   return (
-    <SectionCard
-      title="Storefront Section Order"
-      description="Drag sections to reorder how they stack between header and footer."
-    >
-      <div className="space-y-2">
-        <FixedAnchorRow label="Announcement & Store Header" />
+    <div className="space-y-4">
+      <SectionCard
+        title="Storefront Section Order"
+        description="Drag sections to reorder how they stack between header and footer."
+      >
+        <div className="space-y-2">
+          <FixedAnchorRow label="Announcement & Store Header" />
 
-        {hydrated ? (
-          <DndContext
-            id="sections-dnd"
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={config.sectionOrder}
-              strategy={verticalListSortingStrategy}
+          {hydrated ? (
+            <DndContext
+              id="sections-dnd"
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
             >
-              <div className="space-y-2">
-                {config.sectionOrder.map((id) => (
-                  <SortableSectionRow
-                    key={id}
-                    id={id}
-                    enabled={
-                      id === "hero"
-                        ? config.hero.enabled
-                        : config.featuredProducts.enabled
-                    }
-                  />
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
-        ) : null}
+              <SortableContext
+                items={config.sectionOrder}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="space-y-1.5">
+                  {config.sectionOrder.map((id) => (
+                    <SortableSectionRow
+                      key={id}
+                      id={id}
+                      enabled={isEnabled(id)}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
+          ) : null}
 
-        <FixedAnchorRow label="Store Footer" />
-      </div>
-    </SectionCard>
+          <FixedAnchorRow label="Store Footer" />
+        </div>
+      </SectionCard>
+
+      <SectionExtrasEditor />
+    </div>
   );
 }
-

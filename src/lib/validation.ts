@@ -33,6 +33,25 @@ const socialLinkSchema = z.object({
   enabled: z.boolean(),
 });
 
+const heroSlideSchema = z.object({
+  id: z.string().min(1),
+  heading: z.string().max(120),
+  subheading: z.string().max(260),
+  backgroundImageUrl: optionalUrlSchema,
+  buttonText: z.string().max(40),
+  buttonUrl: optionalUrlSchema,
+});
+
+const sectionIdEnum = z.enum([
+  "hero",
+  "uspBar",
+  "collections",
+  "featuredProducts",
+  "promoStats",
+  "testimonials",
+  "newsletter",
+]);
+
 export const themeConfigSchema: z.ZodType<ThemeConfig> = z.object({
   version: z.literal(1),
   general: z.object({
@@ -47,6 +66,10 @@ export const themeConfigSchema: z.ZodType<ThemeConfig> = z.object({
       "space-grotesk",
       "lora",
     ]),
+    colorMode: z.enum(["light", "dark"]),
+    fontScale: z.enum(["sm", "md", "lg"]),
+    borderRadius: z.enum(["sharp", "rounded", "pill"]),
+    buttonStyle: z.enum(["solid", "outline", "pill"]),
   }),
   header: z.object({
     logoUrl: optionalUrlSchema,
@@ -56,11 +79,37 @@ export const themeConfigSchema: z.ZodType<ThemeConfig> = z.object({
   }),
   hero: z.object({
     enabled: z.boolean(),
+    mode: z.enum(["single", "carousel"]),
+    autoplay: z.boolean(),
     heading: z.string().max(120),
     subheading: z.string().max(260),
     backgroundImageUrl: optionalUrlSchema,
     buttonText: z.string().max(40),
     buttonUrl: optionalUrlSchema,
+    extraSlides: z.array(heroSlideSchema).max(4),
+  }),
+  uspBar: z.object({
+    enabled: z.boolean(),
+    items: z.array(
+      z.object({
+        id: z.string().min(1),
+        title: z.string().max(60),
+        description: z.string().max(100),
+      })
+    ),
+  }),
+  collections: z.object({
+    enabled: z.boolean(),
+    heading: z.string().max(80),
+    items: z.array(
+      z.object({
+        id: z.string().min(1),
+        title: z.string().max(60),
+        subtitle: z.string().max(80),
+        imageUrl: optionalUrlSchema,
+        href: optionalUrlSchema,
+      })
+    ),
   }),
   featuredProducts: z.object({
     enabled: z.boolean(),
@@ -68,12 +117,45 @@ export const themeConfigSchema: z.ZodType<ThemeConfig> = z.object({
     displayCount: z.number().int().min(1).max(8),
     selectedProductIds: z.array(z.string()),
   }),
+  promoStats: z.object({
+    enabled: z.boolean(),
+    badge: z.string().max(50),
+    heading: z.string().max(120),
+    subheading: z.string().max(240),
+    stats: z.array(
+      z.object({
+        id: z.string().min(1),
+        value: z.number(),
+        suffix: z.string().max(10),
+        label: z.string().max(40),
+      })
+    ),
+  }),
+  testimonials: z.object({
+    enabled: z.boolean(),
+    heading: z.string().max(80),
+    items: z.array(
+      z.object({
+        id: z.string().min(1),
+        author: z.string().max(60),
+        role: z.string().max(60),
+        quote: z.string().max(260),
+        rating: z.number().min(1).max(5),
+      })
+    ),
+  }),
+  newsletter: z.object({
+    enabled: z.boolean(),
+    heading: z.string().max(100),
+    subheading: z.string().max(200),
+    buttonText: z.string().max(30),
+  }),
   footer: z.object({
     description: z.string().max(280),
     socialLinks: z.array(socialLinkSchema),
     copyrightText: z.string().max(120),
   }),
-  sectionOrder: z.array(z.enum(["hero", "featuredProducts"])).min(2),
+  sectionOrder: z.array(sectionIdEnum).min(2),
 });
 
 export function validateHexHint(value: unknown): string | undefined {
@@ -90,4 +172,3 @@ export function validateUrlHint(value: unknown): string | undefined {
   }
   return undefined;
 }
-
