@@ -1,0 +1,21 @@
+schema: spec-driven
+
+context: |
+  Project: QubeGrid – Theme Customization Interface
+  Stack: Next.js 16.5.1 (App Router, src/ dir), React 19.3.1, TypeScript (strict: true), Tailwind CSS v4, shadcn/ui (radix-nova), next-themes, motion, zod, react-icons, @dnd-kit/core + @dnd-kit/sortable.
+  Architecture:
+  - Screen-based folder structure under src/screens/customize and src/screens/storefront.
+  - Thin Next.js App Router pages under src/app/; 'use client' only at screen/provider/interactive boundaries.
+  - State: useReducer + two Contexts (ThemeConfigStateContext, ThemeConfigDispatchContext) with past/present/future/saved history, 600ms coalescing, structural sharing, and draft/saved localStorage persistence.
+  - Storefront live preview: Same-DOM rendering with scoped --sf-* CSS variables (@theme inline) and Tailwind v4 @container queries (never viewport md:/lg: inside preview).
+  - Dashboard dark mode via next-themes (isolated from storefront preview).
+  Conventions:
+  - One primary component per file; keep files concise (target <= 150-200 lines, avoid exceeding 200-300 lines).
+  - Named exports for components; no business logic inside JSX files that belongs in store/ or lib/.
+  - Strictly forbid `any`; validate external/storage data with zod typed as z.ZodType<T>.
+
+rules:
+  proposal:
+    - Clearly state scope, capability boundaries, and impacted screen/store/lib files.
+  tasks:
+    - Break down into atomic, verifiable implementation tasks with file paths.
