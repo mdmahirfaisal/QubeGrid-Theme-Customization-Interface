@@ -26,7 +26,7 @@ export function StoreLogo({ logoUrl, storeName }: StoreLogoProps) {
   }
 
   return (
-    <span className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-neutral-900">
+    <span className="inline-flex items-center gap-2 text-[calc(1rem*var(--sf-scale))] font-bold tracking-tight text-sf-fg">
       <span
         aria-hidden="true"
         className="inline-block h-2.5 w-2.5 rounded-xs bg-sf-secondary"
@@ -35,4 +35,3 @@ export function StoreLogo({ logoUrl, storeName }: StoreLogoProps) {
     </span>
   );
 }
-

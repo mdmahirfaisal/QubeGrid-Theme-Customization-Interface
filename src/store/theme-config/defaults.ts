@@ -7,6 +7,10 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
     primaryColor: "#18181b",
     secondaryColor: "#4f46e5",
     font: "inter",
+    colorMode: "light",
+    fontScale: "md",
+    borderRadius: "rounded",
+    buttonStyle: "solid",
   },
   header: {
     logoUrl: "",
@@ -24,8 +28,7 @@ export const DEFAULT_THEME_CONFIG: ThemeConfig = {
     heading: "Objects crafted for calmer everyday rituals",
     subheading:
       "Thoughtfully proportioned ceramics, textiles, and desk essentials designed to bring warmth and clarity to modern spaces.",
-    backgroundImageUrl:
-      "https://picsum.photos/seed/kanso-hero-living/1600/900",
+    backgroundImageUrl: "/hero/hero-living.jpg",
     buttonText: "Shop Collection",
     buttonUrl: "#featured",
   },

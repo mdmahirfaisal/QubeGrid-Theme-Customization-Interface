@@ -6,7 +6,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Minimalist Ceramic Pour-Over",
     price: 54.0,
     category: "Kitchen",
-    image: "https://picsum.photos/seed/ceramic-pourover/600/600",
+    image: "/products/ceramic-pourover.jpg",
     rating: 4.9,
   },
   {
@@ -14,7 +14,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Merino Wool Crewneck Knit",
     price: 128.0,
     category: "Apparel",
-    image: "https://picsum.photos/seed/merino-crewneck/600/600",
+    image: "/products/merino-crewneck.jpg",
     rating: 4.8,
   },
   {
@@ -22,7 +22,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Brushed Brass Desk Lamp",
     price: 165.0,
     category: "Home Office",
-    image: "https://picsum.photos/seed/brass-desk-lamp/600/600",
+    image: "/products/brass-desk-lamp.jpg",
     rating: 4.7,
   },
   {
@@ -30,7 +30,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Canvas Everyday Weekender",
     price: 142.0,
     category: "Accessories",
-    image: "https://picsum.photos/seed/canvas-weekender/600/600",
+    image: "/products/canvas-weekender.jpg",
     rating: 4.9,
   },
   {
@@ -38,7 +38,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Walnut Acoustic Phone Dock",
     price: 48.0,
     category: "Home Office",
-    image: "https://picsum.photos/seed/walnut-dock/600/600",
+    image: "/products/walnut-dock.jpg",
     rating: 4.6,
   },
   {
@@ -46,7 +46,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Stoneware Espresso Duo",
     price: 38.0,
     category: "Kitchen",
-    image: "https://picsum.photos/seed/espresso-duo/600/600",
+    image: "/products/espresso-duo.jpg",
     rating: 4.8,
   },
   {
@@ -54,7 +54,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Organic Linen Throw Blanket",
     price: 96.0,
     category: "Living",
-    image: "https://picsum.photos/seed/linen-throw/600/600",
+    image: "/products/linen-throw.jpg",
     rating: 4.7,
   },
   {
@@ -62,7 +62,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Matte Insulated Water Flask",
     price: 34.0,
     category: "Accessories",
-    image: "https://picsum.photos/seed/insulated-flask/600/600",
+    image: "/products/insulated-flask.jpg",
     rating: 4.5,
   },
   {
@@ -70,7 +70,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Tailored Twill Overshirt",
     price: 112.0,
     category: "Apparel",
-    image: "https://picsum.photos/seed/twill-overshirt/600/600",
+    image: "/products/twill-overshirt.svg",
     rating: 4.8,
   },
   {
@@ -78,7 +78,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Ribbed Glass Carafe Set",
     price: 46.0,
     category: "Kitchen",
-    image: "https://picsum.photos/seed/glass-carafe/600/600",
+    image: "/products/glass-carafe.jpg",
     rating: 4.6,
   },
   {
@@ -86,7 +86,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Leather Tech Organizer",
     price: 78.0,
     category: "Accessories",
-    image: "https://picsum.photos/seed/leather-organizer/600/600",
+    image: "/products/leather-organizer.jpg",
     rating: 4.9,
   },
   {
@@ -94,7 +94,7 @@ export const MOCK_PRODUCTS: Product[] = [
     name: "Architectural Concrete Planter",
     price: 58.0,
     category: "Living",
-    image: "https://picsum.photos/seed/concrete-planter/600/600",
+    image: "/products/concrete-planter.jpg",
     rating: 4.7,
   },
 ];
@@ -102,4 +102,3 @@ export const MOCK_PRODUCTS: Product[] = [
 export const PRODUCT_MAP = new Map<string, Product>(
   MOCK_PRODUCTS.map((product) => [product.id, product])
 );
-

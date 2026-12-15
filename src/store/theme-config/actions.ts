@@ -1,4 +1,9 @@
-import type { SectionId, SectionKey, ThemeConfig } from "@/types/theme-config";
+import type {
+  GeneralSettings,
+  SectionId,
+  SectionKey,
+  ThemeConfig,
+} from "@/types/theme-config";
 
 export type ThemeAction =
   | {
@@ -8,6 +13,7 @@ export type ThemeAction =
       coalesceKey?: string;
       timestamp?: number;
     }
+  | { type: "APPLY_PRESET"; general: Partial<GeneralSettings> }
   | { type: "REORDER_SECTIONS"; order: SectionId[] }
   | { type: "UNDO" }
   | { type: "REDO" }

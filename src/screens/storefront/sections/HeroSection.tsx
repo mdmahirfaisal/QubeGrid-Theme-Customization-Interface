@@ -2,15 +2,19 @@
 
 import { ArrowRight } from "lucide-react";
 import { memo, useState } from "react";
-import type { HeroSettings } from "@/types/theme-config";
+import { cn } from "@/lib/utils";
+import type { ButtonStyle, HeroSettings } from "@/types/theme-config";
 import { PreviewLink } from "../components/PreviewLink";
+import { getSecondaryCtaClasses } from "../theme-tokens";
 
 interface HeroSectionProps {
   hero: HeroSettings;
+  buttonStyle?: ButtonStyle;
 }
 
 export const HeroSection = memo(function HeroSection({
   hero,
+  buttonStyle = "pill",
 }: HeroSectionProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
@@ -38,11 +42,11 @@ export const HeroSection = memo(function HeroSection({
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 text-center @lg:px-8 @lg:text-left">
         <div className="mx-auto max-w-xl @lg:mx-0">
-          <h1 className="text-2xl font-bold tracking-tight text-white @md:text-3xl @lg:text-5xl @lg:leading-[1.1]">
+          <h1 className="text-[calc(1.625rem*var(--sf-scale))] font-bold leading-[1.12] tracking-tight text-white @md:text-[calc(2rem*var(--sf-scale))] @lg:text-[calc(2.85rem*var(--sf-scale))]">
             {hero.heading.trim() || "Crafted for modern living"}
           </h1>
           {hero.subheading.trim() ? (
-            <p className="mt-3 text-sm leading-relaxed text-neutral-200 @lg:mt-4 @lg:text-base">
+            <p className="mt-3 text-[calc(0.9rem*var(--sf-scale))] leading-relaxed text-neutral-200 @lg:mt-4 @lg:text-[calc(1rem*var(--sf-scale))]">
               {hero.subheading}
             </p>
           ) : null}
@@ -51,7 +55,10 @@ export const HeroSection = memo(function HeroSection({
             <div className="mt-6 flex justify-center @lg:justify-start">
               <PreviewLink
                 href={hero.buttonUrl}
-                className="inline-flex items-center gap-2 rounded-full bg-sf-secondary px-6 py-3 text-sm font-semibold text-sf-secondary-fg shadow-sm transition-transform hover:scale-[1.02] hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className={cn(
+                  "inline-flex items-center gap-2 px-6 py-3 text-[calc(0.875rem*var(--sf-scale))] font-semibold shadow-sm transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
+                  getSecondaryCtaClasses(buttonStyle)
+                )}
               >
                 <span>{hero.buttonText}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -63,4 +70,3 @@ export const HeroSection = memo(function HeroSection({
     </section>
   );
 });
-

@@ -14,6 +14,10 @@ export type SocialPlatform =
   | "youtube"
   | "linkedin"
   | "tiktok";
+export type StoreColorMode = "light" | "dark";
+export type FontScale = "sm" | "md" | "lg";
+export type BorderRadiusStyle = "sharp" | "rounded" | "pill";
+export type ButtonStyle = "solid" | "outline" | "pill";
 
 export interface NavItem {
   id: string;
@@ -32,6 +36,10 @@ export interface GeneralSettings {
   primaryColor: string;
   secondaryColor: string;
   font: FontKey;
+  colorMode: StoreColorMode;
+  fontScale: FontScale;
+  borderRadius: BorderRadiusStyle;
+  buttonStyle: ButtonStyle;
 }
 
 export interface HeaderSettings {

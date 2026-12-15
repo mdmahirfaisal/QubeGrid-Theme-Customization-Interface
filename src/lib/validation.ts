@@ -47,6 +47,10 @@ export const themeConfigSchema: z.ZodType<ThemeConfig> = z.object({
       "space-grotesk",
       "lora",
     ]),
+    colorMode: z.enum(["light", "dark"]).default("light"),
+    fontScale: z.enum(["sm", "md", "lg"]).default("md"),
+    borderRadius: z.enum(["sharp", "rounded", "pill"]).default("rounded"),
+    buttonStyle: z.enum(["solid", "outline", "pill"]).default("solid"),
   }),
   header: z.object({
     logoUrl: optionalUrlSchema,

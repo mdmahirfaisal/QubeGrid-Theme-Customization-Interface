@@ -87,6 +87,24 @@ export function themeConfigReducer(
       };
     }
 
+    case "APPLY_PRESET": {
+      const nextGeneral = { ...state.present.general, ...action.general };
+      if (deepEqual(state.present.general, nextGeneral)) {
+        return state;
+      }
+      return {
+        ...state,
+        past: pushHistory(state.past, state.present),
+        present: {
+          ...state.present,
+          general: nextGeneral,
+        },
+        future: [],
+        lastCoalesceKey: undefined,
+        lastChangeAt: undefined,
+      };
+    }
+
     case "REORDER_SECTIONS": {
       if (deepEqual(state.present.sectionOrder, action.order)) {
         return state;

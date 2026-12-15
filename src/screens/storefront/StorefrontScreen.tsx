@@ -1,31 +1,33 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { normalizeHex, readableTextOn } from "@/lib/color";
+import { useCallback, useState } from "react";
+import { toast } from "sonner";
 import { useThemeConfig } from "@/store/theme-config/hooks";
+import type { Product } from "@/types/product";
 import { AnnouncementBar } from "./sections/AnnouncementBar";
 import { FeaturedProducts } from "./sections/FeaturedProducts";
 import { HeroSection } from "./sections/HeroSection";
 import { StoreFooter } from "./sections/StoreFooter";
 import { StoreHeader } from "./sections/StoreHeader";
+import { buildStorefrontStyle } from "./theme-tokens";
 
 export function StorefrontScreen() {
   const config = useThemeConfig();
-  const primary = normalizeHex(config.general.primaryColor, "#18181b");
-  const secondary = normalizeHex(config.general.secondaryColor, "#4f46e5");
+  const [cartCount, setCartCount] = useState(2);
 
-  const themeStyle: CSSProperties = {
-    "--sf-primary": primary,
-    "--sf-secondary": secondary,
-    "--sf-primary-fg": readableTextOn(primary),
-    "--sf-secondary-fg": readableTextOn(secondary),
-    fontFamily: `var(--font-${config.general.font}), sans-serif`,
-  } as CSSProperties;
+  const handleAddToCart = useCallback((product: Product) => {
+    setCartCount((prev) => prev + 1);
+    toast.success(`Added "${product.name}" to preview bag.`);
+  }, []);
+
+  const themeStyle = buildStorefrontStyle(config.general);
 
   return (
     <div
+      data-testid="storefront-root"
+      data-sf-color-mode={config.general.colorMode}
       style={themeStyle}
-      className="@container flex min-h-full flex-col bg-white text-neutral-900"
+      className="@container flex min-h-full flex-col bg-sf-bg text-sf-fg transition-colors duration-200"
     >
       <AnnouncementBar
         visible={config.header.showAnnouncementBar}
@@ -34,18 +36,27 @@ export function StorefrontScreen() {
       <StoreHeader
         header={config.header}
         storeName={config.general.storeName}
+        cartCount={cartCount}
       />
 
       <main className="flex-1">
         {config.sectionOrder.map((sectionId) => {
           if (sectionId === "hero") {
-            return <HeroSection key="hero" hero={config.hero} />;
+            return (
+              <HeroSection
+                key="hero"
+                hero={config.hero}
+                buttonStyle={config.general.buttonStyle}
+              />
+            );
           }
           if (sectionId === "featuredProducts") {
             return (
               <FeaturedProducts
                 key="featuredProducts"
                 settings={config.featuredProducts}
+                buttonStyle={config.general.buttonStyle}
+                onAddToCart={handleAddToCart}
               />
             );
           }
@@ -61,4 +72,3 @@ export function StorefrontScreen() {
     </div>
   );
 }
-

@@ -19,22 +19,22 @@ export const StoreFooter = memo(function StoreFooter({
   const enabledSocials = footer.socialLinks.filter((link) => link.enabled);
 
   return (
-    <footer className="border-t border-neutral-200 bg-neutral-50 text-neutral-700">
+    <footer className="border-t border-sf-border bg-sf-surface text-sf-muted-fg">
       <div className="mx-auto max-w-6xl px-4 py-10 @lg:px-8 @lg:py-12">
         <div className="grid grid-cols-1 gap-8 @md:grid-cols-3">
           <div className="@md:col-span-1">
-            <p className="text-base font-bold tracking-tight text-neutral-900">
+            <p className="text-[calc(1rem*var(--sf-scale))] font-bold tracking-tight text-sf-fg">
               {storeName.trim() || "Storefront"}
             </p>
             {footer.description.trim() ? (
-              <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">
+              <p className="mt-2.5 text-[calc(0.875rem*var(--sf-scale))] leading-relaxed text-sf-muted-fg">
                 {footer.description}
               </p>
             ) : null}
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-sf-fg">
               Navigation
             </h3>
             {navItems.length > 0 ? (
@@ -43,7 +43,7 @@ export const StoreFooter = memo(function StoreFooter({
                   <li key={item.id}>
                     <PreviewLink
                       href={item.href}
-                      className="text-sm text-neutral-600 transition-colors hover:text-sf-secondary"
+                      className="text-[calc(0.875rem*var(--sf-scale))] text-sf-muted-fg transition-colors hover:text-sf-secondary"
                     >
                       {item.label || "Link"}
                     </PreviewLink>
@@ -51,14 +51,14 @@ export const StoreFooter = memo(function StoreFooter({
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-xs text-neutral-400">
+              <p className="mt-3 text-xs text-sf-muted-fg/75">
                 No navigation links configured
               </p>
             )}
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-sf-fg">
               Follow Us
             </h3>
             {enabledSocials.length > 0 ? (
@@ -68,21 +68,21 @@ export const StoreFooter = memo(function StoreFooter({
                     key={social.platform}
                     href={social.url}
                     aria-label={social.platform}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 transition-colors hover:border-sf-primary hover:bg-sf-primary hover:text-sf-primary-fg"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-sf-border bg-sf-bg text-sf-fg transition-colors hover:border-sf-primary hover:bg-sf-primary hover:text-sf-primary-fg"
                   >
                     <SocialIcon platform={social.platform} />
                   </PreviewLink>
                 ))}
               </div>
             ) : (
-              <p className="mt-3 text-xs text-neutral-400">
+              <p className="mt-3 text-xs text-sf-muted-fg/75">
                 No active social channels
               </p>
             )}
           </div>
         </div>
 
-        <div className="mt-8 border-t border-neutral-200 pt-6 text-center text-xs text-neutral-500 @md:text-left">
+        <div className="mt-8 border-t border-sf-border pt-6 text-center text-xs text-sf-muted-fg @md:text-left">
           {footer.copyrightText.trim() ||
             `© ${new Date().getFullYear()} ${storeName || "Storefront"}.`}
         </div>
@@ -90,4 +90,3 @@ export const StoreFooter = memo(function StoreFooter({
     </footer>
   );
 });
-
