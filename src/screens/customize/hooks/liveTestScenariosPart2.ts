@@ -60,34 +60,55 @@ export const SCENARIOS_PART_2: Record<string, (ctx: ScenarioContext) => Promise<
   },
 
   "footer-socials": async ({ getDelay }) => {
+    await typeIntoControl("#footer-description", "Design-led everyday objects.", getDelay());
     await typeIntoControl("#footer-copyrightText", "© 2026 Verified Boutique.", getDelay());
     await clickDomElement('button[aria-label="Toggle YouTube"]', getDelay(), "YouTube toggle missing");
+    await typeIntoControl('input[aria-label="YouTube URL"]', "https://youtube.com/@verified", getDelay());
     assertTrue(Boolean(getStorefrontRoot()?.querySelector('footer a[aria-label="youtube"]')), "YouTube link missing in footer");
     await clickDomElement('button[aria-label="Toggle Instagram"]', getDelay(), "Instagram toggle missing");
     assertTrue(!getStorefrontRoot()?.querySelector('footer a[aria-label="instagram"]'), "Instagram did not hide");
-    return "Updated copyright & toggled YouTube/Instagram icons";
+    return "Updated description, copyright, YouTube URL & Instagram";
   },
 
   "layout-extras": async ({ getDelay }) => {
+    // Toggle and edit extended sections in LayoutTab
+    await clickDomElement("#extra-usp-enabled", getDelay(), "USP Bar switch missing");
+    assertTrue(!getStorefrontRoot()?.querySelector('section[aria-label="Store guarantees"]'), "USP bar did not hide");
+    await clickDomElement("#extra-usp-enabled", getDelay(), "USP Bar switch missing");
+
+    await typeIntoControl("#extra-collections-heading", "Seasonal Edits", getDelay());
+    await typeIntoControl("#extra-promo-heading", "Built in small seasonal batches", getDelay());
     await clickDomElement("#extra-testimonials-enabled", getDelay(), "Testimonials switch missing");
     assertTrue(!getStorefrontRoot()?.querySelector('section[aria-label="Customer testimonials"]'), "Testimonials did not hide");
     await clickDomElement("#extra-testimonials-enabled", getDelay(), "Testimonials switch missing");
+    await typeIntoControl("#extra-testimonials-heading", "Verified Reviews", getDelay());
+    await typeIntoControl("#extra-newsletter-heading", "Weekly Studio Dispatch", getDelay());
+
+    // Reset newsletter preview if previously subscribed in same session
+    const newsletterEl = getStorefrontRoot()?.querySelector('section[aria-label="Newsletter signup"]');
+    assertTrue(Boolean(newsletterEl), "Newsletter section missing");
+    const resetBtn = Array.from(newsletterEl?.querySelectorAll<HTMLButtonElement>("button") ?? []).find((b) =>
+      b.textContent?.includes("Use another email")
+    ) ?? null;
+    if (resetBtn) {
+      await clickDomElement(resetBtn, getDelay());
+    }
+
     await typeIntoControl('input[aria-label="Email address for newsletter"]', "hr@example.com", getDelay());
-    const subBtn = getStorefrontRoot()?.querySelector<HTMLButtonElement>('section[aria-label="Newsletter signup"] button[type="submit"]') ?? null;
+    const subBtn = newsletterEl?.querySelector<HTMLButtonElement>('button[type="submit"]') ?? null;
     await clickDomElement(subBtn, getDelay(), "Newsletter submit button missing");
-    assertTrue(Boolean(getStorefrontRoot()?.querySelector('section[aria-label="Newsletter signup"]')?.textContent?.includes("subscribed")), "Newsletter confirmation missing");
-    return "Toggled Testimonials & tested preview Newsletter signup";
+    assertTrue(Boolean(newsletterEl?.textContent?.includes("subscribed")), "Newsletter confirmation missing");
+    return "Tested all 5 extended sections & newsletter form";
   },
 
-  "layout-reorder": async ({ getDelay, reorderHeroSecond }) => {
-    const heroRow = document.querySelector<HTMLElement>('[data-testid="layout-row-hero"]');
-    if (heroRow) heroRow.scrollIntoView({ behavior: "smooth", block: "center" });
-    await sleep(Math.max(150, Math.round(getDelay() * 0.5)));
-    reorderHeroSecond();
-    await sleep(Math.max(200, Math.round(getDelay() * 0.6)));
+  "layout-reorder": async ({ getDelay }) => {
+    await clickDomElement('button[aria-label="Move Hero Showcase down"]', getDelay(), "Move Hero Showcase down button missing");
     const firstLabel = getStorefrontRoot()?.querySelector("main > section")?.getAttribute("aria-label");
     assertTrue(firstLabel === "Store guarantees", "Section reorder failed");
-    return "Reordered USP Bar above Hero Showcase";
+    await clickDomElement('button[aria-label="Move Hero Showcase up"]', getDelay(), "Move Hero Showcase up button missing");
+    const restoredFirst = getStorefrontRoot()?.querySelector("main > section")?.getAttribute("aria-label");
+    assertTrue(restoredFirst === "Hero showcase", "Section move up failed");
+    return "Moved Hero Showcase down & back up via Layout controls";
   },
 
   "preview-mobile": async ({ getDelay, setDevice }) => {
@@ -107,4 +128,3 @@ export const SCENARIOS_PART_2: Record<string, (ctx: ScenarioContext) => Promise<
     return "Clicked toolbar Undo & Redo buttons";
   },
 };
-

@@ -47,9 +47,18 @@ export const NewsletterSection = memo(function NewsletterSection({
         ) : null}
 
         {subscribed ? (
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-sf-border bg-sf-bg px-4 py-2 text-xs font-medium text-sf-fg">
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-            <span>Preview: You&apos;re subscribed to studio dispatches.</span>
+          <div className="mt-6 flex flex-col items-center gap-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sf-border bg-sf-bg px-4 py-2 text-xs font-medium text-sf-fg">
+              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <span>Preview: You&apos;re subscribed to studio dispatches.</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSubscribed(false)}
+              className="text-[11px] text-sf-muted-fg underline hover:text-sf-fg"
+            >
+              Use another email
+            </button>
           </div>
         ) : (
           <form
@@ -80,4 +89,3 @@ export const NewsletterSection = memo(function NewsletterSection({
     </section>
   );
 });
-

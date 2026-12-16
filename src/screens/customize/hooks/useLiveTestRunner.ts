@@ -78,19 +78,6 @@ export function useLiveTestRunner({
       const scenarioCtx = {
         getDelay: () => delayRef.current,
         setDevice,
-        reorderHeroSecond: () =>
-          ctx.dispatch({
-            type: "REORDER_SECTIONS",
-            order: [
-              "uspBar",
-              "hero",
-              "collections",
-              "featuredProducts",
-              "promoStats",
-              "testimonials",
-              "newsletter",
-            ],
-          }),
       };
 
       let passed = 0;
@@ -125,7 +112,6 @@ export function useLiveTestRunner({
 
       if (!abortRef.current) {
         if (restoreOnFinish) {
-          await sleep(Math.max(250, Math.round(delayRef.current * 0.5)));
           restoreSnapshot();
           setActiveTab("tests");
         }
