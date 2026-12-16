@@ -19,7 +19,10 @@ export const StoreFooter = memo(function StoreFooter({
   const enabledSocials = footer.socialLinks.filter((link) => link.enabled);
 
   return (
-    <footer className="border-t border-sf-border bg-sf-surface text-sf-muted-fg">
+    <footer
+      id="footer"
+      className="border-t border-sf-border bg-sf-surface text-sf-muted-fg"
+    >
       <div className="mx-auto max-w-6xl px-4 py-10 @lg:px-8 @lg:py-12">
         <div className="grid grid-cols-1 gap-8 @md:grid-cols-3">
           <div className="@md:col-span-1">

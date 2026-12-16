@@ -65,7 +65,10 @@ export function CustomizeScreen() {
           <AutoTestTab
             steps={liveRunner.steps}
             running={liveRunner.running}
-            onRunClick={() => setTestConfirmOpen(true)}
+            delayMs={liveRunner.delayMs}
+            onDelayChange={liveRunner.setDelayMs}
+            onRunAllClick={() => setTestConfirmOpen(true)}
+            onRunSingle={liveRunner.runSingle}
           />
         );
       case "general":
@@ -132,6 +135,7 @@ export function CustomizeScreen() {
         <LiveTestHud
           visible={liveRunner.hudVisible}
           running={liveRunner.running}
+          delayMs={liveRunner.delayMs}
           steps={liveRunner.steps}
           onStop={liveRunner.stop}
           onClose={() => liveRunner.setHudVisible(false)}
@@ -158,7 +162,7 @@ export function CustomizeScreen() {
           onOpenChange={setTestConfirmOpen}
           onConfirm={() => {
             setTestConfirmOpen(false);
-            void liveRunner.start();
+            void liveRunner.startAll();
           }}
         />
       </div>

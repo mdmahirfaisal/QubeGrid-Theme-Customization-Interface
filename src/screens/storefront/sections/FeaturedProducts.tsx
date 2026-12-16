@@ -31,6 +31,7 @@ export const FeaturedProducts = memo(function FeaturedProducts({
 
   return (
     <section
+      id="featured"
       aria-label="Featured products"
       className="bg-sf-bg py-12 @lg:py-16"
     >

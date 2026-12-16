@@ -15,6 +15,7 @@ export const PromoStatsSection = memo(function PromoStatsSection({
 
   return (
     <section
+      id="craft"
       aria-label="Studio metrics"
       className="border-y border-sf-border bg-sf-surface py-12 @lg:py-14"
     >

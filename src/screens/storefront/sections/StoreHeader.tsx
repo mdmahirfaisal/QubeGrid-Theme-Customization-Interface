@@ -1,23 +1,39 @@
 "use client";
 
-import NumberFlow from "@number-flow/react";
-import { Search, ShoppingBag, User } from "lucide-react";
-import { memo } from "react";
-import type { HeaderSettings } from "@/types/theme-config";
+import { memo, type CSSProperties } from "react";
+import type { Product } from "@/types/product";
+import type { ButtonStyle, HeaderSettings } from "@/types/theme-config";
+import { AccountPopover } from "../components/AccountPopover";
+import { CartPopover, type CartItem } from "../components/CartPopover";
 import { MobileNav } from "../components/MobileNav";
 import { PreviewLink } from "../components/PreviewLink";
+import { SearchPopover } from "../components/SearchPopover";
 import { StoreLogo } from "../components/StoreLogo";
 
 interface StoreHeaderProps {
   header: HeaderSettings;
   storeName: string;
+  buttonStyle: ButtonStyle;
+  themeStyle: CSSProperties;
+  cartItems: CartItem[];
   cartCount: number;
+  onAddToCart: (product: Product) => void;
+  onUpdateQty: (productId: string, delta: number) => void;
+  onRemoveCartItem: (productId: string) => void;
+  onClearCart: () => void;
 }
 
 export const StoreHeader = memo(function StoreHeader({
   header,
   storeName,
+  buttonStyle,
+  themeStyle,
+  cartItems,
   cartCount,
+  onAddToCart,
+  onUpdateQty,
+  onRemoveCartItem,
+  onClearCart,
 }: StoreHeaderProps) {
   return (
     <header className="relative border-b border-sf-border bg-sf-bg/95 backdrop-blur-xs">
@@ -45,35 +61,17 @@ export const StoreHeader = memo(function StoreHeader({
         </nav>
 
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            aria-label="Search store"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-sf-muted-fg hover:bg-sf-surface-alt hover:text-sf-fg"
-          >
-            <Search className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Customer account"
-            className="hidden h-8 w-8 items-center justify-center rounded-md text-sf-muted-fg hover:bg-sf-surface-alt hover:text-sf-fg @md:inline-flex"
-          >
-            <User className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Shopping bag"
-            data-testid="storefront-cart-button"
-            className="relative inline-flex h-8 w-8 items-center justify-center rounded-md text-sf-muted-fg hover:bg-sf-surface-alt hover:text-sf-fg"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            <span
-              data-testid="storefront-cart-count"
-              data-cart-count={cartCount}
-              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-sf-secondary px-1 text-[10px] font-semibold text-sf-secondary-fg"
-            >
-              <NumberFlow value={cartCount} />
-            </span>
-          </button>
+          <SearchPopover themeStyle={themeStyle} onAddToCart={onAddToCart} />
+          <AccountPopover themeStyle={themeStyle} storeName={storeName} />
+          <CartPopover
+            items={cartItems}
+            totalCount={cartCount}
+            buttonStyle={buttonStyle}
+            themeStyle={themeStyle}
+            onUpdateQty={onUpdateQty}
+            onRemove={onRemoveCartItem}
+            onClear={onClearCart}
+          />
           <MobileNav navItems={header.navItems} />
         </div>
       </div>

@@ -29,6 +29,7 @@ export const NewsletterSection = memo(function NewsletterSection({
 
   return (
     <section
+      id="journal"
       aria-label="Newsletter signup"
       className="border-t border-sf-border bg-sf-surface-alt py-12 @lg:py-14"
     >

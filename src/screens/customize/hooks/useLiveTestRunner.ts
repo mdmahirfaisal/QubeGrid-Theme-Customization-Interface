@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useContext, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { DEFAULT_THEME_CONFIG } from "@/store/theme-config/defaults";
 import { ThemeConfigDispatchContext } from "@/store/theme-config/ThemeConfigProvider";
 import type { CustomizerTabId, DeviceMode, ThemeConfig } from "@/types/theme-config";
-import type { MobilePaneView } from "./usePreviewDevice";
+import { sleep } from "./domTestHelpers";
+import { SCENARIOS_PART_1 } from "./liveTestScenariosPart1";
+import { SCENARIOS_PART_2 } from "./liveTestScenariosPart2";
 import { INITIAL_LIVE_TEST_STEPS, type LiveTestStep } from "./liveTestSteps";
+import type { MobilePaneView } from "./usePreviewDevice";
 
 interface UseLiveTestRunnerProps {
   setActiveTab: (tab: CustomizerTabId) => void;
@@ -14,12 +16,7 @@ interface UseLiveTestRunnerProps {
   setMobileView: (view: MobilePaneView) => void;
 }
 
-const wait = (ms: number) => new Promise((res) => window.setTimeout(res, ms));
-const nextFrame = () => wait(320);
-
-function assertTrue(condition: boolean, message: string) {
-  if (!condition) throw new Error(message);
-}
+const ALL_SCENARIOS = { ...SCENARIOS_PART_1, ...SCENARIOS_PART_2 };
 
 export function useLiveTestRunner({
   setActiveTab,
@@ -27,22 +24,24 @@ export function useLiveTestRunner({
   setMobileView,
 }: UseLiveTestRunnerProps) {
   const ctx = useContext(ThemeConfigDispatchContext);
+  const [delayMs, setDelayMs] = useState(900);
   const [steps, setSteps] = useState<LiveTestStep[]>(() =>
     INITIAL_LIVE_TEST_STEPS.map((s) => ({ ...s, status: "pending" }))
   );
   const [running, setRunning] = useState(false);
   const [hudVisible, setHudVisible] = useState(false);
+
   const abortRef = useRef(false);
+  const delayRef = useRef(delayMs);
   const snapshotRef = useRef<ThemeConfig | null>(null);
 
-  const updateStep = useCallback(
-    (id: string, patch: Partial<LiveTestStep>) => {
-      setSteps((prev) =>
-        prev.map((step) => (step.id === id ? { ...step, ...patch } : step))
-      );
-    },
-    []
-  );
+  useEffect(() => {
+    delayRef.current = delayMs;
+  }, [delayMs]);
+
+  const updateStep = useCallback((id: string, patch: Partial<LiveTestStep>) => {
+    setSteps((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  }, []);
 
   const restoreSnapshot = useCallback(() => {
     if (!ctx || !snapshotRef.current) return;
@@ -56,171 +55,110 @@ export function useLiveTestRunner({
     abortRef.current = true;
     setRunning(false);
     restoreSnapshot();
-    toast.info("Live test stopped and theme restored.");
+    toast.info("Test stopped and original theme restored.");
   }, [restoreSnapshot]);
 
-  const start = useCallback(async () => {
-    if (!ctx || running) return;
-    abortRef.current = false;
-    snapshotRef.current = ctx.getPresent();
-    setHudVisible(true);
-    setRunning(true);
-    setDevice("desktop");
-    setSteps(INITIAL_LIVE_TEST_STEPS.map((s) => ({ ...s, status: "pending" })));
-
-    const runStep = async (id: string, tab: CustomizerTabId, fn: () => Promise<string>) => {
-      if (abortRef.current) return;
-      setActiveTab(tab);
-      updateStep(id, { status: "running", detail: "Running..." });
-      const t0 = performance.now();
-      try {
-        await nextFrame();
-        const detail = await fn();
-        updateStep(id, {
-          status: "passed",
-          detail,
-          durationMs: Math.round(performance.now() - t0),
-        });
-      } catch (err) {
-        updateStep(id, {
-          status: "failed",
-          detail: err instanceof Error ? err.message : "Assertion failed",
-          durationMs: Math.round(performance.now() - t0),
-        });
-      }
-    };
-
-    const sf = () => document.querySelector<HTMLElement>('[data-testid="storefront-root"]');
-
-    await runStep("general-name", "general", async () => {
-      ctx.dispatch({ type: "UPDATE_SECTION", key: "general", patch: { storeName: "Nordic Craft Lab" } });
-      await nextFrame();
-      assertTrue(Boolean(sf()?.textContent?.includes("Nordic Craft Lab")), "Store name missing in preview");
-      return "Footer & header updated to Nordic Craft Lab";
-    });
-
-    await runStep("general-colors", "general", async () => {
-      ctx.dispatch({ type: "UPDATE_SECTION", key: "general", patch: { primaryColor: "#0f766e", secondaryColor: "#be123c" } });
-      await nextFrame();
-      const root = sf();
-      assertTrue(root?.style.getPropertyValue("--sf-primary") === "#0f766e", "--sf-primary mismatch");
-      assertTrue(root?.style.getPropertyValue("--sf-secondary") === "#be123c", "--sf-secondary mismatch");
-      return "Applied #0f766e primary & #be123c secondary";
-    });
-
-    await runStep("general-dark-scale", "general", async () => {
-      ctx.dispatch({ type: "UPDATE_SECTION", key: "general", patch: { colorMode: "dark", fontScale: "lg" } });
-      await nextFrame();
-      const root = sf();
-      assertTrue(root?.getAttribute("data-sf-color-mode") === "dark", "Dark mode attribute missing");
-      assertTrue(root?.style.getPropertyValue("--sf-scale") === "1.09", "--sf-scale mismatch");
-      return "Dark storefront + 1.09x scale verified";
-    });
-
-    await runStep("general-preset", "general", async () => {
-      ctx.dispatch({ type: "APPLY_PRESET", general: { primaryColor: "#7c2d12", secondaryColor: "#c2410c", colorMode: "light", font: "lora" } });
-      await nextFrame();
-      assertTrue(sf()?.getAttribute("data-sf-color-mode") === "light", "Preset colorMode mismatch");
-      return "Terracotta preset applied atomically";
-    });
-
-    await runStep("header-announce", "header", async () => {
-      ctx.dispatch({ type: "UPDATE_SECTION", key: "header", patch: { showAnnouncementBar: true, announcementText: "Live E2E Flash Sale" } });
-      await nextFrame();
-      assertTrue(Boolean(sf()?.textContent?.includes("Live E2E Flash Sale")), "Announcement missing");
-      return "Announcement text rendered in header";
-    });
-
-    await runStep("header-nav", "header", async () => {
-      const prev = ctx.getPresent().header.navItems;
-      ctx.dispatch({ type: "UPDATE_SECTION", key: "header", patch: { navItems: [...prev, { id: "test-nav", label: "Lookbook", href: "#lookbook" }] } });
-      await nextFrame();
-      const nav = sf()?.querySelector('nav[aria-label="Storefront navigation"]');
-      assertTrue(Boolean(nav?.textContent?.includes("Lookbook")), "Nav link missing");
-      return "Added Lookbook navigation link";
-    });
-
-    await runStep("hero-carousel", "hero", async () => {
-      ctx.dispatch({ type: "UPDATE_SECTION", key: "hero", patch: { enabled: true, mode: "carousel" } });
-      await nextFrame();
-      sf()?.querySelector<HTMLButtonElement>('button[aria-label="Next slide"]')?.click();
-      await nextFrame();
-      assertTrue(Boolean(sf()?.querySelector('section[aria-label="Hero showcase"]')), "Hero section missing");
-      return "Carousel next slide & hero visibility verified";
-    });
-
-    await runStep("products-grid", "featuredProducts", async () => {
-      ctx.dispatch({ type: "UPDATE_SECTION", key: "featuredProducts", patch: { enabled: true, heading: "Curated Picks", displayCount: 2 } });
-      await nextFrame();
-      const grid = sf()?.querySelector('section[aria-label="Featured products"]');
-      assertTrue(grid?.querySelectorAll("article").length === 2, "Expected 2 product cards");
-      return "Rendered 2 curated product cards";
-    });
-
-    await runStep("products-cart", "featuredProducts", async () => {
-      const badge = document.querySelector<HTMLElement>('[data-testid="storefront-cart-count"]');
-      const before = Number.parseInt(badge?.dataset.cartCount || "0", 10);
-      sf()?.querySelector<HTMLButtonElement>('section[aria-label="Featured products"] article button')?.click();
-      await nextFrame();
-      const after = Number.parseInt(badge?.dataset.cartCount || "0", 10);
-      assertTrue(after === before + 1, "Cart counter did not increment");
-      return `Preview cart incremented (${before} → ${after})`;
-    });
-
-    await runStep("footer-social", "footer", async () => {
-      ctx.dispatch({ type: "UPDATE_SECTION", key: "footer", patch: { copyrightText: "© 2026 Verified Store." } });
-      await nextFrame();
-      assertTrue(Boolean(sf()?.querySelector("footer")?.textContent?.includes("Verified Store")), "Copyright missing");
-      return "Footer copyright updated live";
-    });
-
-    await runStep("layout-reorder", "layout", async () => {
-      ctx.dispatch({ type: "REORDER_SECTIONS", order: ["uspBar", "hero", "collections", "featuredProducts", "promoStats", "testimonials", "newsletter"] });
-      await nextFrame();
-      const firstLabel = sf()?.querySelector("main > section")?.getAttribute("aria-label");
-      assertTrue(firstLabel === "Store guarantees", "Section reorder failed");
-      return "USP Bar moved before Hero Showcase";
-    });
-
-    await runStep("preview-mobile", "layout", async () => {
-      setDevice("mobile");
-      await wait(450);
-      assertTrue(Boolean(sf()?.querySelector('button[aria-label="Open navigation menu"]')), "Mobile hamburger missing");
+  const executeSteps = useCallback(
+    async (targetIds: string[], restoreOnFinish: boolean) => {
+      if (!ctx || running) return;
+      abortRef.current = false;
+      snapshotRef.current = ctx.getPresent();
+      setHudVisible(true);
+      setRunning(true);
       setDevice("desktop");
-      await wait(350);
-      return "390px mobile nav collapse verified";
-    });
 
-    await runStep("preview-links", "general", async () => {
-      sf()?.querySelector<HTMLAnchorElement>('nav[aria-label="Storefront navigation"] a')?.click();
-      await wait(150);
-      assertTrue(window.location.pathname === "/customize", "Navigated away from /customize");
-      return "PreviewLink blocked navigation safely";
-    });
+      setSteps((prev) =>
+        prev.map((s) =>
+          targetIds.includes(s.id)
+            ? { ...s, status: "pending", detail: undefined, durationMs: undefined }
+            : s
+        )
+      );
 
-    await runStep("history-restore", "tests", async () => {
-      ctx.dispatch({ type: "UNDO" });
-      await wait(150);
-      ctx.dispatch({ type: "REDO" });
-      await wait(150);
-      const restoreTarget = snapshotRef.current ?? DEFAULT_THEME_CONFIG;
-      ctx.dispatch({ type: "HYDRATE", draft: restoreTarget, saved: restoreTarget });
-      return "Undo/Redo passed & original theme restored";
-    });
+      const scenarioCtx = {
+        getDelay: () => delayRef.current,
+        setDevice,
+        reorderHeroSecond: () =>
+          ctx.dispatch({
+            type: "REORDER_SECTIONS",
+            order: [
+              "uspBar",
+              "hero",
+              "collections",
+              "featuredProducts",
+              "promoStats",
+              "testimonials",
+              "newsletter",
+            ],
+          }),
+      };
 
-    if (!abortRef.current) {
-      setRunning(false);
-      toast.success("All 14 live UI tests passed!");
-    }
-  }, [ctx, running, setActiveTab, setDevice, updateStep]);
+      let passed = 0;
+      for (const id of targetIds) {
+        if (abortRef.current) break;
+        const meta = INITIAL_LIVE_TEST_STEPS.find((s) => s.id === id);
+        const fn = ALL_SCENARIOS[id];
+        if (!meta || !fn) continue;
+
+        setActiveTab(meta.tab);
+        updateStep(id, { status: "running", detail: "Interacting with UI..." });
+        // Wait for AnimatePresence mode="wait" tab exit + enter (150ms + 150ms)
+        await sleep(Math.max(380, Math.round(delayRef.current * 0.45)));
+
+        const t0 = performance.now();
+        try {
+          const detail = await fn(scenarioCtx);
+          passed += 1;
+          updateStep(id, {
+            status: "passed",
+            detail,
+            durationMs: Math.round(performance.now() - t0),
+          });
+        } catch (err) {
+          updateStep(id, {
+            status: "failed",
+            detail: err instanceof Error ? err.message : "Test assertion failed",
+            durationMs: Math.round(performance.now() - t0),
+          });
+        }
+      }
+
+      if (!abortRef.current) {
+        if (restoreOnFinish) {
+          await sleep(Math.max(250, Math.round(delayRef.current * 0.5)));
+          restoreSnapshot();
+          setActiveTab("tests");
+        }
+        setRunning(false);
+        toast.success(
+          targetIds.length === 1
+            ? `Test "${INITIAL_LIVE_TEST_STEPS.find((s) => s.id === targetIds[0])?.label}" finished.`
+            : `Live suite finished: ${passed}/${targetIds.length} passed!`
+        );
+      }
+    },
+    [ctx, restoreSnapshot, running, setActiveTab, setDevice, updateStep]
+  );
+
+  const startAll = useCallback(
+    () => executeSteps(INITIAL_LIVE_TEST_STEPS.map((s) => s.id), true),
+    [executeSteps]
+  );
+
+  const runSingle = useCallback(
+    (id: string) => executeSteps([id], true),
+    [executeSteps]
+  );
 
   return {
+    delayMs,
+    setDelayMs,
     steps,
     running,
     hudVisible,
     setHudVisible,
-    start,
+    startAll,
+    runSingle,
     stop,
   };
 }
-
