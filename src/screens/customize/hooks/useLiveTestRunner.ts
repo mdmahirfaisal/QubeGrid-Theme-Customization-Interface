@@ -28,6 +28,7 @@ export function useLiveTestRunner({
   const [steps, setSteps] = useState<LiveTestStep[]>(() =>
     INITIAL_LIVE_TEST_STEPS.map((s) => ({ ...s, status: "pending" }))
   );
+  const [activeRunIds, setActiveRunIds] = useState<string[]>([]);
   const [running, setRunning] = useState(false);
   const [hudVisible, setHudVisible] = useState(false);
 
@@ -63,6 +64,7 @@ export function useLiveTestRunner({
       if (!ctx || running) return;
       abortRef.current = false;
       snapshotRef.current = ctx.getPresent();
+      setActiveRunIds(targetIds);
       setHudVisible(true);
       setRunning(true);
       setDevice("desktop");
@@ -140,6 +142,7 @@ export function useLiveTestRunner({
     delayMs,
     setDelayMs,
     steps,
+    activeRunIds,
     running,
     hudVisible,
     setHudVisible,

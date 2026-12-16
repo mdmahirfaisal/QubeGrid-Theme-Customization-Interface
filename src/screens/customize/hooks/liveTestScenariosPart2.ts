@@ -8,6 +8,24 @@ import {
 } from "./domTestHelpers";
 import type { ScenarioContext } from "./liveTestScenariosPart1";
 
+const SECTION_LABELS: Record<string, { title: string; aria: string }> = {
+  hero: { title: "Hero Showcase", aria: "Hero showcase" },
+  uspBar: { title: "Trust / USP Bar", aria: "Store guarantees" },
+  collections: { title: "Collections Grid", aria: "Curated collections" },
+  featuredProducts: { title: "Featured Products", aria: "Featured products" },
+  promoStats: { title: "Studio Metrics", aria: "Studio metrics" },
+  testimonials: { title: "Testimonials", aria: "Customer testimonials" },
+  newsletter: { title: "Newsletter Signup", aria: "Newsletter signup" },
+};
+
+function getRenderedSectionLabels(): string[] {
+  return Array.from(
+    getStorefrontRoot()?.querySelectorAll("main > section") ?? []
+  )
+    .map((el) => el.getAttribute("aria-label") ?? "")
+    .filter(Boolean);
+}
+
 export const SCENARIOS_PART_2: Record<string, (ctx: ScenarioContext) => Promise<string>> = {
   "products-picker": async ({ getDelay }) => {
     await typeIntoControl("#featuredProducts-heading", "Curated Studio Picks", getDelay());
@@ -102,13 +120,66 @@ export const SCENARIOS_PART_2: Record<string, (ctx: ScenarioContext) => Promise<
   },
 
   "layout-reorder": async ({ getDelay }) => {
-    await clickDomElement('button[aria-label="Move Hero Showcase down"]', getDelay(), "Move Hero Showcase down button missing");
-    const firstLabel = getStorefrontRoot()?.querySelector("main > section")?.getAttribute("aria-label");
-    assertTrue(firstLabel === "Store guarantees", "Section reorder failed");
-    await clickDomElement('button[aria-label="Move Hero Showcase up"]', getDelay(), "Move Hero Showcase up button missing");
-    const restoredFirst = getStorefrontRoot()?.querySelector("main > section")?.getAttribute("aria-label");
-    assertTrue(restoredFirst === "Hero showcase", "Section move up failed");
-    return "Moved Hero Showcase down & back up via Layout controls";
+    const rows = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-testid^="layout-row-"]')
+    );
+    const visibleBefore = getRenderedSectionLabels();
+
+    let firstMeta: { title: string; aria: string } | null = null;
+    let secondMeta: { title: string; aria: string } | null = null;
+
+    for (let i = 0; i < rows.length - 1; i++) {
+      const idA = rows[i].dataset.testid?.replace("layout-row-", "") ?? "";
+      const idB = rows[i + 1].dataset.testid?.replace("layout-row-", "") ?? "";
+      const metaA = SECTION_LABELS[idA];
+      const metaB = SECTION_LABELS[idB];
+      if (
+        metaA &&
+        metaB &&
+        visibleBefore.includes(metaA.aria) &&
+        visibleBefore.includes(metaB.aria)
+      ) {
+        firstMeta = metaA;
+        secondMeta = metaB;
+        break;
+      }
+    }
+
+    assertTrue(
+      Boolean(firstMeta && secondMeta),
+      "Need at least two adjacent visible sections to test reorder"
+    );
+    if (!firstMeta || !secondMeta) return "";
+
+    await clickDomElement(
+      `button[aria-label="Move ${firstMeta.title} down"]`,
+      getDelay(),
+      `Move ${firstMeta.title} down button missing`
+    );
+    await sleep(80);
+    const afterMoveDown = getRenderedSectionLabels();
+    const idxAAfterDown = afterMoveDown.indexOf(firstMeta.aria);
+    const idxBAfterDown = afterMoveDown.indexOf(secondMeta.aria);
+    assertTrue(
+      idxBAfterDown !== -1 && idxAAfterDown === idxBAfterDown + 1,
+      `Expected ${secondMeta.title} before ${firstMeta.title} after move down`
+    );
+
+    await clickDomElement(
+      `button[aria-label="Move ${firstMeta.title} up"]`,
+      getDelay(),
+      `Move ${firstMeta.title} up button missing`
+    );
+    await sleep(80);
+    const afterMoveUp = getRenderedSectionLabels();
+    const idxAAfterUp = afterMoveUp.indexOf(firstMeta.aria);
+    const idxBAfterUp = afterMoveUp.indexOf(secondMeta.aria);
+    assertTrue(
+      idxAAfterUp !== -1 && idxBAfterUp === idxAAfterUp + 1,
+      `Expected ${firstMeta.title} restored before ${secondMeta.title}`
+    );
+
+    return `Moved ${firstMeta.title} down & back up cleanly`;
   },
 
   "preview-mobile": async ({ getDelay, setDevice }) => {

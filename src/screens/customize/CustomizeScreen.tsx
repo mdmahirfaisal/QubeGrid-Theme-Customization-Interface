@@ -137,6 +137,7 @@ export function CustomizeScreen() {
           running={liveRunner.running}
           delayMs={liveRunner.delayMs}
           steps={liveRunner.steps}
+          activeRunIds={liveRunner.activeRunIds}
           onStop={liveRunner.stop}
           onClose={() => liveRunner.setHudVisible(false)}
         />

@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://qubegrid-theme-customization.vercel.app/customize" target="_blank" rel="noopener noreferrer">
-    <img src="https://qubegrid-theme-customization.vercel.app/qubegrid-preview.jpg" alt="QubeGrid Theme Customizer Live Preview — Click to open live app" width="100%" />
+    <img src="https://qubegrid-theme-customization.vercel.app/qubegrid-preview.png" alt="QubeGrid Theme Customizer Live Preview — Click to open live app" width="100%" />
   </a>
 </p>
 
@@ -57,13 +57,13 @@ flowchart LR
 
 ## Key Features
 
-| Area | Implemented Capabilities |
-| :--- | :--- |
-| **Core Customizer** | Split editor & live preview (`>= 1024px`) + zero-overflow mobile `Edit / Preview` switcher (`< 1024px`). Tabs for **General**, **Header**, **Hero**, **Products**, **Footer**. |
-| **Storefront Theming** | Scoped `--sf-*` CSS tokens (`primary`, `secondary`, WCAG contrast auto-foreground, independent Light/Dark `colorMode`, `fontScale`, `borderRadius`, `buttonStyle`, 6 Google Fonts, 4 one-click **Presets**). |
+| Area                   | Implemented Capabilities                                                                                                                                                                                                                                                            |
+| :--------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Core Customizer**    | Split editor & live preview (`>= 1024px`) + zero-overflow mobile `Edit / Preview` switcher (`< 1024px`). Tabs for **General**, **Header**, **Hero**, **Products**, **Footer**.                                                                                                      |
+| **Storefront Theming** | Scoped `--sf-*` CSS tokens (`primary`, `secondary`, WCAG contrast auto-foreground, independent Light/Dark `colorMode`, `fontScale`, `borderRadius`, `buttonStyle`, 6 Google Fonts, 4 one-click **Presets**).                                                                        |
 | **Storefront Preview** | **Hero Carousel** (`embla-carousel-react`), **Trust/USP Bar**, **Collections Grid**, **Featured Products** (12 studio-lit items), **Studio Metrics** (`@number-flow/react`), **Testimonials**, **Newsletter**, plus **Cart/Search/Account Popups** and smooth `#anchor` nav scroll. |
-| **Bonus Engineering** | 50-step **Undo/Redo** (`Ctrl/Cmd+Z` input-safe), **Save/Discard/Reset** `AlertDialog`s + `beforeunload` guard, **Canvas Image Upload** (<= 1600 px JPEG), **DynamicForm**, and **@dnd-kit** section reordering. |
-| **In-UI Auto Test** | Built-in **Auto Test** tab with confirmation modal, playback speed slider (`200ms–2400ms`), individual `Run` buttons, and `Run All 16 UI Tests` with automatic state restoration. |
+| **Bonus Engineering**  | 50-step **Undo/Redo** (`Ctrl/Cmd+Z` input-safe), **Save/Discard/Reset** `AlertDialog`s + `beforeunload` guard, **Canvas Image Upload** (<= 1600 px JPEG), **DynamicForm**, and **@dnd-kit** section reordering.                                                                     |
+| **In-UI Auto Test**    | Built-in **Auto Test** tab with confirmation modal, playback speed slider (`200ms–2400ms`), individual `Run` buttons, and `Run All 16 UI Tests` with automatic state restoration.                                                                                                   |
 
 ---
 
@@ -82,14 +82,14 @@ npm install
 npm run dev             # Local dev server at http://localhost:3000 -> /customize
 ```
 
-| Command | Purpose |
-| :--- | :--- |
-| `npm run test:unit` | Run Vitest unit tests (`reducer`, `deepEqual`, `safeHref`, contrast, `zod`) |
-| `npm run test:e2e` | Run all 11 Playwright E2E + `@axe-core/playwright` accessibility specs |
-| `npm run test:e2e:headed` | Watch Playwright drive a visible Chromium browser step-by-step |
-| `npm run test:e2e:ui` | Open Playwright's interactive time-travel UI runner |
-| `npm run test:e2e:report` | Open the generated HTML E2E report |
-| `npm run lint && npx tsc --noEmit && npm run build` | Lint, strict TypeScript check, and production build |
+| Command                                             | Purpose                                                                     |
+| :-------------------------------------------------- | :-------------------------------------------------------------------------- |
+| `npm run test:unit`                                 | Run Vitest unit tests (`reducer`, `deepEqual`, `safeHref`, contrast, `zod`) |
+| `npm run test:e2e`                                  | Run all 11 Playwright E2E + `@axe-core/playwright` accessibility specs      |
+| `npm run test:e2e:headed`                           | Watch Playwright drive a visible Chromium browser step-by-step              |
+| `npm run test:e2e:ui`                               | Open Playwright's interactive time-travel UI runner                         |
+| `npm run test:e2e:report`                           | Open the generated HTML E2E report                                          |
+| `npm run lint && npx tsc --noEmit && npm run build` | Lint, strict TypeScript check, and production build                         |
 
 > **Dev Note**: On Windows secondary drives or Defender-scanned folders, Turbopack may log a `.next/dev` filesystem benchmark notice. This only affects local dev startup timing (not Vercel builds); excluding `.next` in Defender or using a local SSD avoids it.
 

@@ -26,6 +26,14 @@ test.describe("In-Browser Cypress-Style Live UI Test Runner", () => {
     await expect(hud.getByText("1/1 passed")).toBeVisible({ timeout: 10000 });
     await hud.getByRole("button", { name: "Close test HUD" }).click();
 
+    // Run Layout reorder test standalone to verify state-independent reordering
+    await page
+      .getByRole("button", { name: "Run Layout: Reorder storefront body sections" })
+      .click();
+    await expect(hud).toBeVisible();
+    await expect(hud.getByText("1/1 passed")).toBeVisible({ timeout: 10000 });
+    await hud.getByRole("button", { name: "Close test HUD" }).click();
+
     // Run full 16-test suite via confirmation modal
     await page.getByRole("button", { name: "Run All 16 UI Tests" }).click();
     const dialog = page.getByRole("alertdialog");

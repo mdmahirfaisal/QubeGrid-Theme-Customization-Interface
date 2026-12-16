@@ -11,6 +11,7 @@ interface LiveTestHudProps {
   running: boolean;
   delayMs: number;
   steps: LiveTestStep[];
+  activeRunIds: string[];
   onStop: () => void;
   onClose: () => void;
 }
@@ -20,24 +21,22 @@ export function LiveTestHud({
   running,
   delayMs,
   steps,
+  activeRunIds,
   onStop,
   onClose,
 }: LiveTestHudProps) {
   if (!visible) return null;
 
-  const activeList = steps.filter(
-    (s) => s.status !== "pending" || steps.length > 1
-  );
-  const passedCount = activeList.filter((s) => s.status === "passed").length;
-  const failedCount = activeList.filter((s) => s.status === "failed").length;
-  const completedCount = passedCount + failedCount;
   const targetSteps =
-    activeList.some((s) => s.status !== "pending") &&
-    activeList.filter((s) => s.status !== "pending").length === 1 &&
-    !running
-      ? activeList.filter((s) => s.status !== "pending")
-      : activeList;
-  const progress = Math.round((completedCount / targetSteps.length) * 100);
+    activeRunIds.length > 0
+      ? steps.filter((s) => activeRunIds.includes(s.id))
+      : steps;
+  const passedCount = targetSteps.filter((s) => s.status === "passed").length;
+  const failedCount = targetSteps.filter((s) => s.status === "failed").length;
+  const completedCount = passedCount + failedCount;
+  const progress = Math.round(
+    (completedCount / Math.max(1, targetSteps.length)) * 100
+  );
 
   return (
     <div
