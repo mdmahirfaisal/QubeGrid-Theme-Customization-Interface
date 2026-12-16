@@ -36,7 +36,7 @@ export const StoreHeader = memo(function StoreHeader({
   onClearCart,
 }: StoreHeaderProps) {
   return (
-    <header className="relative border-b border-sf-border bg-sf-bg/95 backdrop-blur-xs">
+    <header className="relative z-40 border-b border-sf-border bg-sf-bg/95 backdrop-blur-xs">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 @lg:px-8">
         <PreviewLink
           href="#top"

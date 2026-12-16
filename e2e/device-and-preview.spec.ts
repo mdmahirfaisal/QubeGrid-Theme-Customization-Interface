@@ -57,6 +57,13 @@ test.describe("Device Preview Modes, Storefront Popups & Mobile Responsiveness",
     });
     await expect(mobileMenuBtn).toBeVisible();
     await mobileMenuBtn.click();
+    const mobileDrawer = customizer.storefrontRoot.getByRole("navigation", {
+      name: "Mobile storefront navigation",
+    });
+    await expect(mobileDrawer).toBeVisible();
+    await expect(
+      mobileDrawer.getByRole("link", { name: "New Arrivals" })
+    ).toBeVisible();
     await expect(
       customizer.storefrontRoot.getByRole("button", {
         name: "Close navigation menu",
