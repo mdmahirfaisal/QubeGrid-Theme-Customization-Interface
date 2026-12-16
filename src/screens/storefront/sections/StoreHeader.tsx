@@ -68,6 +68,7 @@ export const StoreHeader = memo(function StoreHeader({
             <ShoppingBag className="h-4 w-4" />
             <span
               data-testid="storefront-cart-count"
+              data-cart-count={cartCount}
               className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-sf-secondary px-1 text-[10px] font-semibold text-sf-secondary-fg"
             >
               <NumberFlow value={cartCount} />

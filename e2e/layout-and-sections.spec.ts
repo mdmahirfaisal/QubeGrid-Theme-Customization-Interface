@@ -25,7 +25,7 @@ test.describe("Layout Tab & Extended Storefront Sections", () => {
       .fill("buyer@example.com");
     await newsletterRegion.getByRole("button", { name: "Subscribe" }).click();
     await expect(
-      newsletterRegion.getByText(/Preview: You're subscribed/i)
+      newsletterRegion.getByText(/Preview: You're subscribed/i),
     ).toBeVisible();
 
     // Toggle Testimonials off in LayoutTab
@@ -33,7 +33,7 @@ test.describe("Layout Tab & Extended Storefront Sections", () => {
     await expect(
       customizer.storefrontRoot.getByRole("region", {
         name: "Customer testimonials",
-      })
+      }),
     ).toBeHidden();
 
     // Drag Hero Showcase down below Trust / USP Bar via PointerSensor
@@ -50,21 +50,20 @@ test.describe("Layout Tab & Extended Storefront Sections", () => {
     if (fromBox && toBox) {
       await page.mouse.move(
         fromBox.x + fromBox.width / 2,
-        fromBox.y + fromBox.height / 2
+        fromBox.y + fromBox.height / 2,
       );
       await page.mouse.down();
       await page.mouse.move(
         toBox.x + toBox.width / 2,
         toBox.y + toBox.height / 2 + 8,
-        { steps: 12 }
+        { steps: 12 },
       );
       await page.mouse.up();
     }
 
     // Verify DOM order in StorefrontScreen <main>: first section is now Store guarantees
     await expect(
-      customizer.storefrontRoot.locator("main > section").first()
+      customizer.storefrontRoot.locator("main > section").first(),
     ).toHaveAttribute("aria-label", "Store guarantees");
   });
 });
-

@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 export type TabLabel =
+  | "Auto Test"
   | "General"
   | "Header"
   | "Hero"
