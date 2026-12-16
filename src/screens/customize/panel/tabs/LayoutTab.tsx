@@ -13,13 +13,10 @@ import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
-  useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import {
   BarChart3,
-  GripVertical,
   LayoutGrid,
   Lock,
   Mail,
@@ -29,20 +26,16 @@ import {
   Sparkles,
 } from "lucide-react";
 import { SectionCard } from "@/components/common/SectionCard";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import {
   useHydrated,
   useThemeActions,
   useThemeConfig,
 } from "@/store/theme-config/hooks";
 import type { SectionId } from "@/types/theme-config";
+import { LayoutSectionRow, type SectionRowMeta } from "./LayoutSectionRow";
 import { SectionExtrasEditor } from "./SectionExtrasEditor";
 
-const SECTION_META: Record<
-  SectionId,
-  { title: string; subtitle: string; icon: typeof Sparkles }
-> = {
+const SECTION_META: Record<SectionId, SectionRowMeta> = {
   hero: {
     title: "Hero Showcase",
     subtitle: "Banner or multi-slide carousel",
@@ -80,66 +73,6 @@ const SECTION_META: Record<
   },
 };
 
-function SortableSectionRow({
-  id,
-  enabled,
-}: {
-  id: SectionId;
-  enabled: boolean;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id });
-
-  const meta = SECTION_META[id];
-  const Icon = meta.icon;
-
-  return (
-    <div
-      ref={setNodeRef}
-      data-testid={`layout-row-${id}`}
-      style={{
-        transform: CSS.Transform.toString(transform),
-        transition,
-      }}
-      className={cn(
-        "flex items-center gap-2.5 rounded-lg border border-border bg-background p-2.5 transition-shadow",
-        isDragging && "z-10 border-indigo-500/60 shadow-md"
-      )}
-    >
-      <button
-        type="button"
-        aria-label={`Drag to reorder ${meta.title}`}
-        {...attributes}
-        {...listeners}
-        className="cursor-grab touch-none rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing"
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
-
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
-        <Icon className="h-3.5 w-3.5" />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium">{meta.title}</p>
-        <p className="truncate text-[10px] text-muted-foreground">
-          {meta.subtitle}
-        </p>
-      </div>
-
-      <Badge variant={enabled ? "secondary" : "outline"} className="text-[10px]">
-        {enabled ? "Visible" : "Hidden"}
-      </Badge>
-    </div>
-  );
-}
-
 function FixedAnchorRow({ label }: { label: string }) {
   return (
     <div className="flex items-center justify-between rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
@@ -162,7 +95,11 @@ export function LayoutTab() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
-  const isEnabled = (id: SectionId) => config[id].enabled;
+  const moveByOffset = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= config.sectionOrder.length) return;
+    reorderSections(arrayMove(config.sectionOrder, index, target));
+  };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -179,7 +116,7 @@ export function LayoutTab() {
     <div className="space-y-4">
       <SectionCard
         title="Storefront Section Order"
-        description="Drag sections to reorder how they stack between header and footer."
+        description="Drag or use arrows to reorder sections between header and footer."
       >
         <div className="space-y-2">
           <FixedAnchorRow label="Announcement & Store Header" />
@@ -196,11 +133,15 @@ export function LayoutTab() {
                 strategy={verticalListSortingStrategy}
               >
                 <div className="space-y-1.5">
-                  {config.sectionOrder.map((id) => (
-                    <SortableSectionRow
+                  {config.sectionOrder.map((id, index) => (
+                    <LayoutSectionRow
                       key={id}
                       id={id}
-                      enabled={isEnabled(id)}
+                      meta={SECTION_META[id]}
+                      enabled={config[id].enabled}
+                      isFirst={index === 0}
+                      isLast={index === config.sectionOrder.length - 1}
+                      onMove={(delta) => moveByOffset(index, delta)}
                     />
                   ))}
                 </div>

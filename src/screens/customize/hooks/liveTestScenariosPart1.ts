@@ -10,7 +10,6 @@ import {
 export interface ScenarioContext {
   getDelay: () => number;
   setDevice: (mode: "desktop" | "mobile") => void;
-  reorderHeroSecond: () => void;
 }
 
 type ScenarioFn = (ctx: ScenarioContext) => Promise<string>;
@@ -74,12 +73,13 @@ export const SCENARIOS_PART_1: Record<string, ScenarioFn> = {
     ) ?? null;
     await clickDomElement(addBtn, getDelay(), "Add menu item button missing");
     await typeIntoControl('input[aria-label="Navigation item 5 label"]', "Lookbook", getDelay());
+    await typeIntoControl('input[aria-label="Navigation item 5 URL"]', "#featured", getDelay());
     const navText = getStorefrontRoot()?.querySelector('nav[aria-label="Storefront navigation"]')?.textContent ?? "";
     assertTrue(navText.includes("Lookbook"), "Added Lookbook link missing");
     const upButtons = document.querySelectorAll<HTMLButtonElement>('button[aria-label="Move link up"]');
     await clickDomElement(upButtons[upButtons.length - 1] ?? null, getDelay(), "Move link up missing");
     await clickDomElement('button[aria-label="Remove Lookbook"]', getDelay(), "Remove Lookbook button missing");
-    return "Added, moved up, and removed Lookbook nav link";
+    return "Added, edited URL, moved up & removed Lookbook";
   },
 
   "hero-carousel": async ({ getDelay }) => {
@@ -95,11 +95,12 @@ export const SCENARIOS_PART_1: Record<string, ScenarioFn> = {
 
   "hero-content": async ({ getDelay }) => {
     await typeIntoControl("#hero-heading", "Sculpted Everyday Living", getDelay());
+    await typeIntoControl("#hero-subheading", "Curated ceramics, textiles & desk tools.", getDelay());
     await typeIntoControl("#hero-buttonText", "Explore Objects", getDelay());
+    await typeIntoControl("#hero-slide-2-heading", "Minimal Studio Workspace", getDelay());
     const heroText = getStorefrontRoot()?.querySelector('section[aria-label="Hero showcase"]')?.textContent ?? "";
     assertTrue(heroText.includes("Sculpted Everyday Living"), "Hero heading did not update");
     assertTrue(heroText.includes("Explore Objects"), "Hero CTA did not update");
-    return "Updated Hero heading & CTA button text live";
+    return "Updated Hero Slide 1, CTA & Slide 2 heading";
   },
 };
-

@@ -5,6 +5,7 @@ test.describe("In-Browser Cypress-Style Live UI Test Runner", () => {
   test("supports speed selection, single-test run, and full 16-step live DOM suite with restore", async ({
     page,
   }) => {
+    test.setTimeout(60000);
     const customizer = new CustomizerPage(page);
     await customizer.goto();
 
@@ -33,6 +34,9 @@ test.describe("In-Browser Cypress-Style Live UI Test Runner", () => {
 
     await expect(hud).toBeVisible();
     await expect(hud.getByText("16/16 passed")).toBeVisible({ timeout: 35000 });
+    await expect(
+      hud.getByRole("button", { name: "Close test HUD" })
+    ).toBeVisible();
 
     // Original store name restored after suite finishes
     await customizer.openTab("General");
