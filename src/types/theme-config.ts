@@ -169,6 +169,7 @@ export interface ThemeConfig {
 
 export type SectionKey = Exclude<keyof ThemeConfig, "version" | "sectionOrder">;
 export type CustomizerTabId =
+  | "tests"
   | "general"
   | "header"
   | "hero"

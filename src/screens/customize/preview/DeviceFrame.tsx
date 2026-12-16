@@ -18,20 +18,25 @@ export function DeviceFrame({ device, children }: DeviceFrameProps) {
     <motion.div
       initial={false}
       animate={{ width: isMobile ? 390 : "100%" }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      transition={{
+        type: "spring",
+        stiffness: 260,
+        damping: 30,
+        mass: 0.9,
+      }}
       className={cn(
-        "mx-auto flex max-w-full flex-col overflow-hidden bg-white text-neutral-900 transition-shadow",
+        "mx-auto flex max-w-full flex-col overflow-hidden bg-transparent will-change-[width] transition-shadow duration-300",
         isMobile
-          ? "rounded-[34px] border-[8px] border-neutral-900 shadow-2xl"
+          ? "rounded-[24px] border-[5px] border-neutral-900 shadow-2xl sm:rounded-[34px] sm:border-[8px]"
           : "rounded-xl border border-border shadow-sm"
       )}
     >
       {isMobile ? (
         <div
           aria-hidden="true"
-          className="flex h-6 shrink-0 items-center justify-center bg-neutral-900"
+          className="flex h-5 shrink-0 items-center justify-center bg-neutral-900 sm:h-6"
         >
-          <div className="h-3 w-20 rounded-full bg-neutral-800" />
+          <div className="h-2.5 w-16 rounded-full bg-neutral-800 sm:h-3 sm:w-20" />
         </div>
       ) : (
         <BrowserChrome />
@@ -40,7 +45,7 @@ export function DeviceFrame({ device, children }: DeviceFrameProps) {
       <div
         className={cn(
           "relative w-full overflow-x-hidden bg-transparent",
-          isMobile && "max-h-[calc(100vh-11rem)] overflow-y-auto"
+          isMobile && "max-h-[calc(100dvh-13rem)] overflow-y-auto"
         )}
       >
         {children}
@@ -48,4 +53,3 @@ export function DeviceFrame({ device, children }: DeviceFrameProps) {
     </motion.div>
   );
 }
-

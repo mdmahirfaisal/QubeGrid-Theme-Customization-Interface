@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { CustomizerPage } from "./pages/CustomizerPage";
 
 test.describe("Featured Products Tab", () => {
-  test("updates heading, filters product picker, increments preview bag, and toggles visibility", async ({
+  test("updates heading, adjusts slider, filters product picker, increments preview bag, and toggles visibility", async ({
     page,
   }) => {
     const customizer = new CustomizerPage(page);
@@ -17,6 +17,13 @@ test.describe("Featured Products Tab", () => {
     await expect(
       productsRegion.getByRole("heading", { name: "Staff Picks" })
     ).toBeVisible();
+
+    // Adjust slider down by 1 -> 3 visible cards
+    const sliderThumb = page.getByRole("slider");
+    await sliderThumb.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(productsRegion.locator("article")).toHaveCount(3);
+    await expect(page.getByText("Showing 3 of 6 selected.")).toBeVisible();
 
     // Search & toggle product in picker
     await page.getByLabel("Search mock products").fill("Walnut");
@@ -38,4 +45,3 @@ test.describe("Featured Products Tab", () => {
     await expect(productsRegion).toBeHidden();
   });
 });
-

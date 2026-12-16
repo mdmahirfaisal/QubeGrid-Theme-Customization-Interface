@@ -30,7 +30,9 @@ An interactive e-commerce storefront theme customization dashboard built with **
 - **Schema-Driven Dynamic Form Renderer**: `DynamicForm` mapping typed `FieldSchema` definitions through `FieldShell` with inline Zod hints.
 - **Smooth Motion & NumberFlow**: Animated device frame transitions, `MotionConfig reducedMotion="user"`, and `@number-flow/react` numeric counters.
 - **Confirmation Dialogs & Unload Guard**: `AlertDialog` confirmations before Discard or Reset to defaults, `Unsaved changes` badge, and `beforeunload` warning.
-- **Automated Test Suite & CI**: Vitest unit tests, Playwright Page Object Model E2E specs across every tab and workflow, `@axe-core/playwright` WCAG audit, and GitHub Actions CI.
+- **Automated Test Suite & In-UI Live Test Runner**:
+  - **In-Browser Live UI Test Runner (`Auto Test` tab)**: Available directly inside the app (ideal for HR & live Vercel evaluation) — opens a confirmation modal, visually steps through 14 DOM & state assertions across every tab and preview mode, and restores the prior theme automatically.
+  - **Full Vitest + Playwright + Axe Suite**: Unit tests for pure reducer/utilities plus 10 Playwright E2E specs (desktop, mobile `390x844` layout, and WCAG 2.0 accessibility).
 
 ---
 
@@ -102,15 +104,32 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) (automatically redirects to `/customize`).
 
-### Verification & Test Commands
+### Verification & Automated Testing Guide
 
 ```bash
-npm run lint         # ESLint check
-npx tsc --noEmit     # Strict TypeScript check
-npm run test:unit    # Vitest unit tests (reducer, history, deepEqual, safeHref, contrast, zod)
-npm run build        # Production Next.js build
-npm run test:e2e     # Playwright E2E + Axe WCAG accessibility suite
+npm run lint            # ESLint check
+npx tsc --noEmit        # Strict TypeScript check
+npm run test:unit       # Vitest unit tests (reducer, history, deepEqual, safeHref, contrast, zod)
+npm run build           # Production Next.js build
+npm run test:e2e        # Run all Playwright E2E + Axe tests headless
+npm run test:e2e:headed # Watch Playwright drive Chromium live step-by-step
+npm run test:e2e:ui     # Open Playwright interactive time-travel UI runner
+npm run test:e2e:report # Open the generated HTML test report in your browser
 ```
+
+#### What the E2E Suite Verifies (`e2e/`)
+- `general.spec.ts`: Store name, typography select, popover color swatches, storefront dark mode, scale, radius, button style, and presets.
+- `header.spec.ts`: Logo URL + wordmark fallback, announcement toggle & copy, nav link add/edit/reorder/remove.
+- `hero.spec.ts`: Single vs Carousel mode, slide navigation, copy/CTA updates, and section disable toggle.
+- `featured-products.spec.ts`: Heading, slider adjustment, product search & picker, live `NumberFlow` cart increment, and visibility toggle.
+- `footer.spec.ts`: Brand description, copyright, and 6 social link toggles.
+- `layout-and-sections.spec.ts`: Pointer DnD reordering, extended sections toggles (`USP`, `Collections`, `Metrics`, `Testimonials`, `Newsletter`), and live newsletter form.
+- `device-and-preview.spec.ts`: `/` redirect, `Desktop`/`Mobile` reflow, `PreviewLink` safety, dashboard dark-mode isolation, and zero horizontal overflow on `390x844` mobile viewports.
+- `history-and-persistence.spec.ts`: Undo/Redo, input-safe `Ctrl+Z`, Save, reload + draft + Discard confirmation, and Reset confirmation.
+- `live-ui-runner.spec.ts`: Triggers the in-browser `Auto Test` tab, confirms the modal, and verifies all 14 live DOM assertions pass.
+- `accessibility.spec.ts`: `@axe-core/playwright` WCAG 2.0 A/AA scan.
+
+> **Note on Next.js Dev Benchmark Warning (`Slow filesystem detected`)**: When running `npm run dev` on secondary Windows drives or Defender-scanned folders, Turbopack may log a `.next/dev` filesystem benchmark notice. This only affects local dev startup timing (not production builds on Vercel); placing the folder on a local SSD or excluding `.next` in Windows Defender eliminates it.
 
 ---
 
