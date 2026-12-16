@@ -21,7 +21,8 @@ An interactive e-commerce storefront theme customization dashboard built with **
 - **Instant Live Preview**:
   - **Desktop (`100%`)** and **Mobile (`390px`)** frames powered by Tailwind v4 `@container` queries (`@md:`, `@lg:`, `@3xl:`).
   - Scoped CSS variables (`--sf-primary`, `--sf-secondary`, `--sf-bg`, `--sf-fg`, `--sf-surface`, `--sf-scale`, `--sf-radius`) isolated from dashboard `next-themes` dark mode.
-  - Safe inert `PreviewLink` rendering (`preventDefault()` + `safeHref()` URL sanitization).
+  - Safe inert `PreviewLink` rendering (`preventDefault()` + `safeHref()` URL sanitization + smooth `#anchor` scrolling to storefront sections).
+  - Interactive **Cart, Search & Account Popups** inside the storefront header (`CartPopover` with live qty `+/-`, remove & subtotal).
 
 ### Bonus & Flagship Storefront Enhancements
 - **Undo / Redo History**: 50-step pure history stack with 600 ms edit coalescing and input-safe `Ctrl/Cmd+Z` & `Ctrl/Cmd+Shift+Z` shortcuts.
@@ -31,7 +32,7 @@ An interactive e-commerce storefront theme customization dashboard built with **
 - **Smooth Motion & NumberFlow**: Animated device frame transitions, `MotionConfig reducedMotion="user"`, and `@number-flow/react` numeric counters.
 - **Confirmation Dialogs & Unload Guard**: `AlertDialog` confirmations before Discard or Reset to defaults, `Unsaved changes` badge, and `beforeunload` warning.
 - **Automated Test Suite & In-UI Live Test Runner**:
-  - **In-Browser Live UI Test Runner (`Auto Test` tab)**: Available directly inside the app (ideal for HR & live Vercel evaluation) — opens a confirmation modal, visually steps through 14 DOM & state assertions across every tab and preview mode, and restores the prior theme automatically.
+  - **In-Browser Live UI Test Runner (`Auto Test` tab)**: Cypress-style interactive runner inside the app (ideal for HR & live Vercel evaluation) with a speed slider (`Very Fast` to `Very Slow`), individual per-test `Run` buttons, and a `Run All 16 UI Tests` modal that visibly clicks buttons, switches, dropdowns, popups & nav links, and restores the prior theme automatically.
   - **Full Vitest + Playwright + Axe Suite**: Unit tests for pure reducer/utilities plus 10 Playwright E2E specs (desktop, mobile `390x844` layout, and WCAG 2.0 accessibility).
 
 ---

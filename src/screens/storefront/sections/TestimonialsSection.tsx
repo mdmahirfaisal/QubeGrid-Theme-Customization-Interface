@@ -15,6 +15,7 @@ export const TestimonialsSection = memo(function TestimonialsSection({
 
   return (
     <section
+      id="reviews"
       aria-label="Customer testimonials"
       className="bg-sf-bg py-12 @lg:py-16"
     >

@@ -120,6 +120,7 @@ export const HeroSection = memo(function HeroSection({
 
   return (
     <section
+      id="new-arrivals"
       aria-label="Hero showcase"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}

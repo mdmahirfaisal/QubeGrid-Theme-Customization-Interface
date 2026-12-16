@@ -16,6 +16,7 @@ export const CollectionsSection = memo(function CollectionsSection({
 
   return (
     <section
+      id="collections"
       aria-label="Curated collections"
       className="bg-sf-surface py-12 @lg:py-14"
     >

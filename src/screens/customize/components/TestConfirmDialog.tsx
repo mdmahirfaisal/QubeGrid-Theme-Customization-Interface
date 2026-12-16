@@ -32,10 +32,10 @@ export function TestConfirmDialog({
             Run Live Automated UI Test Suite?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            This runner will visibly walk through all tabs, update theme colors,
-            storefront dark mode, hero carousel, product picker, footer links,
-            layout order, mobile preview reflow, and undo/redo assertions in
-            real time—then automatically restore your current theme when done.
+            This runner will visually click every customization button,
+            dropdown, color swatch, hero carousel slide, cart popup, smooth
+            anchor link, mobile preview toggle, and undo/redo control at your
+            selected playback speed—then restore your prior theme automatically.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

@@ -9,6 +9,7 @@ import type { LiveTestStep } from "../hooks/liveTestSteps";
 interface LiveTestHudProps {
   visible: boolean;
   running: boolean;
+  delayMs: number;
   steps: LiveTestStep[];
   onStop: () => void;
   onClose: () => void;
@@ -17,30 +18,43 @@ interface LiveTestHudProps {
 export function LiveTestHud({
   visible,
   running,
+  delayMs,
   steps,
   onStop,
   onClose,
 }: LiveTestHudProps) {
   if (!visible) return null;
 
-  const passedCount = steps.filter((s) => s.status === "passed").length;
-  const failedCount = steps.filter((s) => s.status === "failed").length;
+  const activeList = steps.filter(
+    (s) => s.status !== "pending" || steps.length > 1
+  );
+  const passedCount = activeList.filter((s) => s.status === "passed").length;
+  const failedCount = activeList.filter((s) => s.status === "failed").length;
   const completedCount = passedCount + failedCount;
-  const progress = Math.round((completedCount / steps.length) * 100);
+  const targetSteps =
+    activeList.some((s) => s.status !== "pending") &&
+    activeList.filter((s) => s.status !== "pending").length === 1 &&
+    !running
+      ? activeList.filter((s) => s.status !== "pending")
+      : activeList;
+  const progress = Math.round((completedCount / targetSteps.length) * 100);
 
   return (
     <div
       role="status"
       aria-live="polite"
       data-testid="live-test-hud"
-      className="fixed inset-x-3 bottom-3 z-50 flex max-h-[55dvh] flex-col overflow-hidden rounded-xl border border-border bg-background/95 shadow-2xl backdrop-blur-md sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[380px]"
+      className="fixed inset-x-3 bottom-3 z-50 flex max-h-[55dvh] flex-col overflow-hidden rounded-xl border border-border bg-background/95 shadow-2xl backdrop-blur-md sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[390px]"
     >
       <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold">Live UI Test Runner</span>
           <Badge variant="secondary" className="text-[10px]">
-            {passedCount}/{steps.length} passed
+            {passedCount}/{targetSteps.length} passed
           </Badge>
+          <span className="font-mono text-[10px] text-muted-foreground">
+            {delayMs}ms
+          </span>
         </div>
 
         <div className="flex items-center gap-1">
@@ -81,10 +95,13 @@ export function LiveTestHud({
       </div>
 
       <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2.5">
-        {steps.map((step) => (
+        {targetSteps.map((step) => (
           <div
             key={step.id}
-            className="flex items-start gap-2 rounded-md px-2 py-1.5 text-xs"
+            className={cn(
+              "flex items-start gap-2 rounded-md px-2 py-1.5 text-xs",
+              step.status === "running" && "bg-indigo-500/10"
+            )}
           >
             {step.status === "passed" ? (
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
@@ -117,4 +134,3 @@ export function LiveTestHud({
     </div>
   );
 }
-

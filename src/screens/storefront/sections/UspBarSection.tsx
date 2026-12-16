@@ -17,6 +17,7 @@ export const UspBarSection = memo(function UspBarSection({
 
   return (
     <section
+      id="guarantees"
       aria-label="Store guarantees"
       className="border-y border-sf-border bg-sf-surface"
     >
